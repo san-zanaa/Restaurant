@@ -154,3 +154,45 @@
 .bg-ros-accent {
   background-color: var(--ros-accent);
 }
+
+/* Motion: slow Ken Burns on the hero artwork + soft light sweep */
+@keyframes ros-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.ros-kenburns {
+  animation: ros-kenburns 22s ease-in-out infinite alternate;
+}
+
+@keyframes ros-shine {
+  0% {
+    transform: translateX(-40%) skewX(-12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(420%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+.ros-shine {
+  animation: ros-shine 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ros-kenburns,
+  .ros-shine {
+    animation: none;
+  }
+}
