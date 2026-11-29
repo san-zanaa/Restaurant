@@ -190,9 +190,28 @@
   animation: ros-shine 5.5s ease-in-out infinite;
 }
 
+/* Cards fade + rise into place */
+@keyframes ros-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ros-rise {
+  opacity: 0;
+  animation: ros-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ros-kenburns,
-  .ros-shine {
+  .ros-shine,
+  .ros-rise {
     animation: none;
+    opacity: 1;
   }
 }

@@ -5,16 +5,16 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Category, MenuItem } from "@/lib/types";
 
-/** Frosted-glass colour washes (light + dark variants cycle across the grid). */
+/** Glass tint per category (cycled) + a solid chip colour for the arrow. */
 const PALETTE = [
-  { wash: "from-[#E9772C]/70 to-[#E9772C]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
-  { wash: "from-[#5B7A3B]/70 to-[#5B7A3B]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
-  { wash: "from-[#F6ECD9]/85 to-[#F6ECD9]/25", ink: "text-[#3B2B23]" },
-  { wash: "from-[#B3121B]/70 to-[#B3121B]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
-  { wash: "from-[#7A4E2D]/70 to-[#7A4E2D]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
-  { wash: "from-[#2F6B5F]/70 to-[#2F6B5F]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
-  { wash: "from-[#E4B33B]/75 to-[#E4B33B]/20", ink: "text-[#3B2B23]" },
-  { wash: "from-[#7B3F61]/70 to-[#7B3F61]/15", ink: "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" },
+  { wash: "from-[#E9772C]/65 to-[#E9772C]/10", accent: "#E9772C", ink: "text-[#7a3a0c] dark:text-white" },
+  { wash: "from-[#5B7A3B]/65 to-[#5B7A3B]/10", accent: "#5B7A3B", ink: "text-[#33481f] dark:text-white" },
+  { wash: "from-[#F6ECD9]/90 to-[#F6ECD9]/30", accent: "#B3121B", ink: "text-[#3B2B23]" },
+  { wash: "from-[#B3121B]/65 to-[#B3121B]/10", accent: "#B3121B", ink: "text-[#7d0a12] dark:text-white" },
+  { wash: "from-[#7A4E2D]/65 to-[#7A4E2D]/10", accent: "#7A4E2D", ink: "text-[#5b3a20] dark:text-white" },
+  { wash: "from-[#2F6B5F]/65 to-[#2F6B5F]/10", accent: "#2F6B5F", ink: "text-[#1f4a41] dark:text-white" },
+  { wash: "from-[#E4B33B]/70 to-[#E4B33B]/15", accent: "#C99A29", ink: "text-[#3B2B23]" },
+  { wash: "from-[#7B3F61]/65 to-[#7B3F61]/10", accent: "#7B3F61", ink: "text-[#5c2f49] dark:text-white" },
 ];
 
 export function CategoryGrid({
@@ -30,7 +30,7 @@ export function CategoryGrid({
 
   return (
     <section className="relative mt-7 px-4">
-      {/* ambient colour blobs behind the glass */}
+      {/* ambient colour blobs so the glass has something to refract */}
       <div className="pointer-events-none absolute inset-x-0 -top-8 h-56 overflow-hidden" aria-hidden>
         <div className="absolute -left-10 top-0 size-40 rounded-full bg-[#E9772C]/30 blur-3xl" />
         <div className="absolute right-0 top-16 size-44 rounded-full bg-[#5B7A3B]/30 blur-3xl" />
@@ -45,45 +45,61 @@ export function CategoryGrid({
       <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
         {categories.map((cat, idx) => {
           const palette = PALETTE[idx % PALETTE.length];
-          const cover = items.find((i) => i.categorySlug === cat.slug)?.image;
+          const catItems = items.filter((i) => i.categorySlug === cat.slug);
+          const cover = catItems[0]?.image;
+
           return (
             <Link
               key={cat.slug}
               href={`/table/${tableId}/menu?category=${encodeURIComponent(cat.slug)}`}
-              className="group relative flex aspect-[5/6] flex-col overflow-hidden rounded-[26px] border border-white/60 bg-white/45 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(0,0,0,0.14)] active:scale-[0.98] dark:border-white/10 dark:bg-white/10"
+              style={{ animationDelay: `${Math.min(idx, 8) * 70}ms` }}
+              className="ros-rise group flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/50 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_44px_rgba(0,0,0,0.16)] active:scale-[0.98] dark:border-white/10 dark:bg-white/10"
             >
-              {/* colour wash */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${palette.wash} opacity-90 dark:opacity-60`}
-                aria-hidden
-              />
-              {/* top gloss */}
-              <div
-                className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/55 to-transparent dark:from-white/10"
-                aria-hidden
-              />
-
-              <h3 className={`relative z-10 p-3.5 text-sm leading-snug font-bold ${palette.ink}`}>
-                {cat.name}
-              </h3>
-
-              {/* dish photo */}
-              <div className="relative z-10 mt-auto h-[62%] w-[calc(100%-1.75rem)] self-center overflow-hidden rounded-2xl bg-black/10 shadow-[0_6px_18px_rgba(0,0,0,0.18)] ring-1 ring-white/50">
+              {/* photo */}
+              <div className="relative aspect-[5/4] w-full overflow-hidden bg-muted sm:aspect-[4/3]">
                 {cover && (
                   <Image
                     src={cover}
                     alt={cat.name}
                     fill
-                    sizes="(max-width: 640px) 46vw, 220px"
+                    sizes="(max-width: 640px) 46vw, 160px"
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 )}
+                {/* colour wash over the photo */}
+                <div
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${palette.wash} mix-blend-multiply opacity-70 dark:opacity-60`}
+                  aria-hidden
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent"
+                  aria-hidden
+                />
               </div>
 
-              {/* glass arrow */}
-              <span className="absolute bottom-[36%] left-3 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/70 shadow-lg backdrop-blur-md transition group-hover:bg-white">
-                <ArrowUpRight className="size-4 text-[#1f1410]" />
-              </span>
+              {/* text + arrow */}
+              <div className="flex items-center gap-2 p-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className={`line-clamp-2 text-[13px] leading-tight font-bold ${palette.ink}`}>
+                    {cat.name}
+                  </h3>
+                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                    {catItems.length} {catItems.length === 1 ? "item" : "items"}
+                  </p>
+                  <span
+                    className="mt-1.5 block h-[3px] w-7 rounded-full"
+                    style={{ backgroundColor: palette.accent }}
+                    aria-hidden
+                  />
+                </div>
+
+                <span
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover:rotate-45"
+                  style={{ backgroundColor: palette.accent }}
+                >
+                  <ArrowUpRight className="size-4" />
+                </span>
+              </div>
             </Link>
           );
         })}
