@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  --color-primary: #e2711d;
+  --color-primary-content: #ffffff;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -213,5 +220,76 @@
   .ros-rise {
     animation: none;
     opacity: 1;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .manager-screen-only,
+  .manager-page-header,
+  .manager-summary,
+  .manager-orders-controls,
+  .manager-orders-list > :not(.manager-print-target) {
+    display: none !important;
+  }
+
+  .manager-print-content {
+    min-height: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .manager-orders-page,
+  .manager-orders-page > section.manager-orders-section {
+    display: block !important;
+    margin: 0 !important;
+  }
+
+  .manager-orders-page > section.manager-summary {
+    display: none !important;
+  }
+
+  .manager-orders-list {
+    display: block !important;
+  }
+
+  .manager-print-target,
+  .manager-print-target * {
+    visibility: visible !important;
+  }
+
+  .manager-print-target {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    break-inside: avoid-page;
+  }
+
+  .manager-print-target .print-header,
+  .manager-print-target .print-footer {
+    display: block !important;
+  }
+
+  .manager-print-target .manager-hide-brand {
+    display: none !important;
   }
 }

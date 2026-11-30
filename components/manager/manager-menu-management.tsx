@@ -1,0 +1,126 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Pencil, Plus, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { MenuImage } from "@/components/customer/menu-image";
+
+type Dish = { _id: string; name: string; price: number; categoryName: string; description: string; image: string; displayImage: string; isAvailable: boolean };
+type MenuChange = { _id: string; action: "create" | "update" | "delete"; status: "pending" | "approved" | "rejected" | "processing"; dishName: string; createdAt: string; reviewedAt: string | null; reviewNote: string };
+type DishForm = Omit<Dish, "_id" | "isAvailable" | "displayImage">;
+const emptyForm: DishForm = { name: "", price: 0, categoryName: "", description: "", image: "" };
+
+export function ManagerMenuManagement() {
+  const [items, setItems] = useState<Dish[]>([]);
+  const [changes, setChanges] = useState<MenuChange[]>([]);
+  const [form, setForm] = useState<DishForm>(emptyForm);
+  const [editingId, setEditingId] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/manager/manage/menu", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load menu.");
+      setItems(data.items);
+      setChanges(data.changes ?? []);
+      setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not load menu."); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => {
+    const firstLoad = window.setTimeout(() => void load(), 0);
+    const refresh = window.setInterval(() => void load(), 15_000);
+    window.addEventListener("focus", load);
+    return () => {
+      window.clearTimeout(firstLoad);
+      window.clearInterval(refresh);
+      window.removeEventListener("focus", load);
+    };
+  }, [load]);
+
+  const groupedItems = useMemo(() => {
+    const groups = new Map<string, Dish[]>();
+    for (const item of items) groups.set(item.categoryName, [...(groups.get(item.categoryName) ?? []), item]);
+    return Array.from(groups.entries());
+  }, [items]);
+
+  function openAdd() { setEditingId(""); setForm(emptyForm); setFormOpen(true); setError(""); }
+  function openEdit(dish: Dish) {
+    setEditingId(dish._id);
+    setForm({ name: dish.name, price: dish.price, categoryName: dish.categoryName, description: dish.description, image: dish.image });
+    setFormOpen(true); setError("");
+  }
+
+  async function saveDish(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/manager/manage/menu", {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, category: form.categoryName, price: Number(form.price), ...(editingId ? { id: editingId } : {}) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save dish.");
+      setNotice("Dish change sent to the owner for approval.");
+      setFormOpen(false); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save dish."); }
+    finally { setBusy(false); }
+  }
+
+  async function updateAvailability(dish: Dish, isAvailable: boolean) {
+    setItems((current) => current.map((item) => item._id === dish._id ? { ...item, isAvailable } : item));
+    try {
+      const response = await fetch("/api/manager/manage/menu", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: dish._id, isAvailable }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not update availability.");
+    } catch (e) { setItems((current) => current.map((item) => item._id === dish._id ? { ...item, isAvailable: !isAvailable } : item)); setError(e instanceof Error ? e.message : "Could not update availability."); }
+  }
+
+  async function deleteDish(dish: Dish) {
+    if (!window.confirm(`Delete ${dish.name}?`)) return;
+    setError("");
+    try {
+      const response = await fetch("/api/manager/manage/menu", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: dish._id }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not delete dish.");
+      setNotice("Dish removal sent to the owner for approval."); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not delete dish."); }
+  }
+
+  return <div className="space-y-4 px-4 pt-4 pb-4">
+    <Link href="/manager/manage" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> Management</Link>
+    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Manager</p><h1 className="mt-1 text-xl font-extrabold">Menu</h1><p className="mt-1 text-sm text-muted-foreground">Add, edit, or remove dishes and set availability.</p></header>
+    {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+    {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
+    <button type="button" onClick={openAdd} className="flex w-full items-center justify-center gap-2 rounded-xl bg-ros-accent px-4 py-3 text-sm font-bold text-white"><Plus className="size-4" /> Add dish</button>
+    {formOpen && <form onSubmit={(event) => void saveDish(event)} className="card card-border space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex items-center justify-between"><h2 className="font-bold">{editingId ? "Edit dish" : "Add dish"}</h2><button type="button" onClick={() => setFormOpen(false)} aria-label="Close form" className="rounded-full p-1 hover:bg-muted"><X className="size-4" /></button></div>
+      <Field label="Dish name" value={form.name} onChange={(name) => setForm((value) => ({ ...value, name }))} required />
+      <Field label="Price" type="number" min="0" step="0.01" value={String(form.price)} onChange={(price) => setForm((value) => ({ ...value, price: Number(price) }))} required />
+      <Field label="Category" value={form.categoryName} onChange={(categoryName) => setForm((value) => ({ ...value, categoryName }))} required />
+      <label className="block space-y-1 text-sm font-medium">Description<textarea value={form.description} onChange={(event) => setForm((value) => ({ ...value, description: event.target.value }))} maxLength={1000} className="min-h-20 w-full rounded-xl border bg-background px-3 py-2.5 font-normal" /></label>
+      <Field label="Image link" value={form.image} onChange={(image) => setForm((value) => ({ ...value, image }))} placeholder="Unsplash/Pexels URL or /images/menu/..." required />
+      <button disabled={busy} className="w-full rounded-xl bg-ros-accent px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving..." : editingId ? "Save changes" : "Add dish"}</button>
+    </form>}
+    {changes.length > 0 && <section className="space-y-3"><h2 className="text-base font-bold">Owner approval requests</h2>{changes.map((change) => <article key={change._id} className="card card-border flex-row items-center justify-between gap-3 rounded-2xl border bg-card p-3 shadow-sm"><div className="min-w-0"><p className="truncate text-sm font-bold">{change.dishName}</p><p className="mt-0.5 text-xs text-muted-foreground">{change.action} · {new Date(change.createdAt).toLocaleString()}</p>{change.reviewNote && <p className="mt-1 text-xs text-muted-foreground">{change.reviewNote}</p>}</div><span className={`badge shrink-0 capitalize ${change.status === "approved" ? "badge-success" : change.status === "rejected" ? "badge-error" : "badge-warning"}`}>{change.status}</span></article>)}</section>}
+    {groupedItems.map(([category, dishes]) => <section key={category} className="space-y-3"><h2 className="text-base font-bold">{category}</h2>{dishes.map((dish) => <article key={dish._id} className="card card-border flex-row gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm">
+      <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted"><MenuImage src={dish.displayImage} alt={dish.name} sizes="80px" />{!dish.isAvailable && <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[9px] font-bold text-white">SOLD OUT</span>}</div>
+      <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><p className="truncate text-sm font-bold">{dish.name}</p><p className="shrink-0 text-sm font-bold text-ros-accent">৳{dish.price}</p></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{dish.description}</p>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs font-medium"><span className="text-muted-foreground">Status</span><button type="button" role="switch" aria-checked={dish.isAvailable} aria-label={`Availability for ${dish.name}`} onClick={() => void updateAvailability(dish, !dish.isAvailable)} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dish.isAvailable ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:ring-emerald-500 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200 dark:hover:bg-emerald-400/20" : "border-red-200 bg-red-50 text-red-800 hover:bg-red-100 focus-visible:ring-red-500 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200 dark:hover:bg-red-400/20"}`}><span>{dish.isAvailable ? "Available" : "Sold Out"}</span><span aria-hidden="true" className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${dish.isAvailable ? "bg-emerald-600" : "bg-red-600"}`}><span className={`absolute left-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform ${dish.isAvailable ? "translate-x-3" : "translate-x-0"}`} /></span></button></div>
+        <div className="mt-2 flex gap-2"><button type="button" onClick={() => openEdit(dish)} className="btn btn-outline btn-sm inline-flex items-center gap-1 rounded-lg px-2.5"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => void deleteDish(dish)} className="btn btn-outline btn-sm inline-flex items-center gap-1 rounded-lg px-2.5 text-destructive"><Trash2 className="size-3.5" /> Request delete</button></div>
+      </div>
+    </article>)}</section>)}
+    {loading && items.length === 0 ? <p role="status" className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Loading dishes…</p> : items.length === 0 && <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No dishes found.</p>}
+  </div>;
+}
+
+function Field({ label, value, onChange, type = "text", required = false, min, step, placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; min?: string; step?: string; placeholder?: string }) {
+  return <label className="block space-y-1 text-sm font-medium">{label}<input required={required} type={type} min={min} step={step} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="input w-full bg-background font-normal" /></label>;
+}

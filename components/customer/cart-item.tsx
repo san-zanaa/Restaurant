@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { MessageSquare } from "lucide-react";
+import { MenuImage } from "@/components/customer/menu-image";
 import { useCart } from "@/components/customer/cart-context";
 import { QuantityControl } from "@/components/customer/quantity-control";
 import { ItemNoteEditor } from "@/components/customer/item-note-editor";
@@ -16,7 +16,7 @@ export function CartItem({ entry }: { entry: { menuItem: { _id: string; name: st
     <>
       <div className="flex gap-3 rounded-2xl border bg-card p-3 shadow-sm">
         <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-muted">
-          <Image src={item.image} alt={item.name} fill className="object-cover" />
+          <MenuImage src={item.image} alt={item.name} sizes="96px" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>

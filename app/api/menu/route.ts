@@ -22,7 +22,7 @@ export async function GET() {
       categorySlug: String(doc.categorySlug ?? doc.categoryId ?? "menu"),
       description: String(doc.description ?? ""),
       price: Number(doc.price ?? 0),
-      image: resolveMenuImage(String(doc.image ?? ""), String(doc.categorySlug ?? "")),
+      image: resolveMenuImage(String(doc.image ?? "")),
       isAvailable: doc.isAvailable !== false,
       isPopular: doc.isPopular === true,
       featured: doc.featured === true || doc.isPopular === true,

@@ -10,15 +10,20 @@ import type { TableInfo } from "@/lib/types";
 import { useCart } from "@/components/customer/cart-context";
 import { cn } from "@/lib/utils";
 
-function BottomNav({ tableId }: { tableId: string }) {
+function BottomNav({ tableId }: { tableId?: string }) {
   const pathname = usePathname() ?? "";
   const { totalCount } = useCart();
-  const tabs = [
-    { href: `/table/${tableId}`, label: "Home", icon: Home, isHome: true },
-    { href: `/table/${tableId}/menu`, label: "Menu", icon: Menu, isHome: false },
-    { href: `/table/${tableId}/game`, label: "Game", icon: Gamepad2, isHome: false },
-    { href: `/table/${tableId}/order`, label: "Order", icon: ShoppingBag, isHome: false },
-  ];
+  const tabs = tableId
+    ? [
+        { href: `/table/${tableId}`, label: "Home", icon: Home, isHome: true },
+        { href: `/table/${tableId}/menu`, label: "Menu", icon: Menu, isHome: false },
+        { href: `/table/${tableId}/game`, label: "Game", icon: Gamepad2, isHome: false },
+        { href: `/table/${tableId}/order`, label: "Order", icon: ShoppingBag, isHome: false },
+      ]
+    : [
+        { href: "/", label: "Menu", icon: Menu, isHome: true },
+        { href: "/order", label: "Order", icon: ShoppingBag, isHome: false },
+      ];
   return (
     <nav className="bg-gradient-cream fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
       <div className="mx-auto flex max-w-md items-center justify-around px-1.5 py-2">
@@ -55,14 +60,14 @@ function BottomNav({ tableId }: { tableId: string }) {
   );
 }
 
-export function CustomerShell({ table, children }: { table: TableInfo; children: React.ReactNode }) {
+export function CustomerShell({ table, children }: { table: TableInfo | null; children: React.ReactNode }) {
   return (
     <ToastProvider>
       <CartProvider table={table}>
         <div className="bg-gradient-cream min-h-svh">
           <CustomerHeader table={table} />
           <main className="mx-auto max-w-md pb-24 pt-2">{children}</main>
-          <BottomNav tableId={table.number || table._id} />
+          <BottomNav tableId={table ? table.number || table._id : undefined} />
         </div>
       </CartProvider>
     </ToastProvider>

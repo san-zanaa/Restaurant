@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Plus, Clock } from "lucide-react";
+import { MenuImage } from "@/components/customer/menu-image";
 import { useCart } from "@/components/customer/cart-context";
 import { QuantityControl } from "@/components/customer/quantity-control";
 import { formatPrice } from "@/lib/format";
@@ -15,13 +15,7 @@ export function FoodCard({ item }: { item: MenuItem }) {
   return (
     <div className="group flex gap-3 rounded-2xl border border-border/70 bg-card/90 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-muted">
-        <Image
-          src={item.image}
-          alt={item.name}
-          fill
-          sizes="96px"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        <MenuImage src={item.image} alt={item.name} sizes="96px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
         {!item.isAvailable && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-bold text-white">
             SOLD OUT
@@ -67,6 +61,7 @@ export function FoodCard({ item }: { item: MenuItem }) {
               value={qty}
               onDecrement={() => setQuantity(item._id, qty - 1)}
               onIncrement={() => setQuantity(item._id, qty + 1)}
+              incrementDisabled={!item.isAvailable}
               size="sm"
             />
           )}

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { MenuImage } from "@/components/customer/menu-image";
 import type { Category, MenuItem } from "@/lib/types";
 
 /** Glass tint per category (cycled) + a solid chip colour for the arrow. */
@@ -24,7 +24,7 @@ export function CategoryGrid({
 }: {
   categories: Category[];
   items: MenuItem[];
-  tableId: string;
+  tableId?: string;
 }) {
   if (categories.length === 0) return null;
 
@@ -51,21 +51,13 @@ export function CategoryGrid({
           return (
             <Link
               key={cat.slug}
-              href={`/table/${tableId}/menu?category=${encodeURIComponent(cat.slug)}`}
+              href={tableId ? `/table/${tableId}/menu?category=${encodeURIComponent(cat.slug)}` : `/?category=${encodeURIComponent(cat.slug)}`}
               style={{ animationDelay: `${Math.min(idx, 8) * 70}ms` }}
               className="ros-rise group flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/50 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_44px_rgba(0,0,0,0.16)] active:scale-[0.98] dark:border-white/10 dark:bg-white/10"
             >
               {/* photo */}
               <div className="relative aspect-[5/4] w-full overflow-hidden bg-muted sm:aspect-[4/3]">
-                {cover && (
-                  <Image
-                    src={cover}
-                    alt={cat.name}
-                    fill
-                    sizes="(max-width: 640px) 46vw, 160px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                )}
+                <MenuImage src={cover ?? ""} alt={cat.name} sizes="(max-width: 640px) 46vw, 160px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
                 {/* colour wash over the photo */}
                 <div
                   className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${palette.wash} mix-blend-multiply opacity-70 dark:opacity-60`}

@@ -7,11 +7,13 @@ export function QuantityControl({
   value,
   onDecrement,
   onIncrement,
+  incrementDisabled = false,
   size = "sm",
 }: {
   value: number;
   onDecrement: () => void;
   onIncrement: () => void;
+  incrementDisabled?: boolean;
   size?: "sm" | "md";
 }) {
   return (
@@ -20,7 +22,7 @@ export function QuantityControl({
         <Minus className="size-3.5" />
       </button>
       <span className={cn("min-w-6 text-center font-semibold", size === "sm" ? "text-xs" : "text-sm")}>{value}</span>
-      <button onClick={onIncrement} className="flex size-6 items-center justify-center rounded-full hover:bg-muted">
+      <button onClick={onIncrement} disabled={incrementDisabled} aria-label="Increase quantity" className="flex size-6 items-center justify-center rounded-full hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40">
         <Plus className="size-3.5" />
       </button>
     </div>

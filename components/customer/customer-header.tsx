@@ -4,27 +4,44 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, Search, X } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { useToast } from "@/components/customer/toast-provider";
 import { formatPrice } from "@/lib/format";
 import type { MenuItem } from "@/lib/types";
+import { MenuImage } from "@/components/customer/menu-image";
+import { RESTAURANT_BRAND } from "@/lib/restaurant-config";
 
-export function CustomerHeader({ table }: { table: { _id: string; number: string } }) {
+export function CustomerHeader({ table, waiter, manager }: { table: { _id: string; number: string } | null; waiter?: { name: string; email: string }; manager?: { name: string } }) {
   const { toast } = useToast();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [restaurant, setRestaurant] = useState(RESTAURANT_BRAND);
   const [calling, setCalling] = useState(false);
-
+  const [profileOpen, setProfileOpen] = useState(false);
   useEffect(() => {
     fetch("/api/menu")
       .then((r) => r.json())
       .then((d) => setMenu(d.items || []))
       .catch(() => {});
+    fetch("/api/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d.restaurant?.name === "string" && d.restaurant.name.trim()) {
+          setRestaurant({
+            name: d.restaurant.name.trim(),
+            logo: typeof d.restaurant.logo === "string" ? d.restaurant.logo : RESTAURANT_BRAND.logo,
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
+  const [brandLead, ...brandRest] = restaurant.name.split(/\s+/).filter(Boolean);
+
   const callWaiter = async () => {
-    if (calling) return;
+    if (calling || !table) return;
     setCalling(true);
     try {
       const res = await fetch("/api/service-requests", {
@@ -49,19 +66,19 @@ export function CustomerHeader({ table }: { table: { _id: string; number: string
     <>
       <header className="bg-gradient-cream sticky top-0 z-30 border-b border-border/60 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-3">
-          <Link href={`/table/${table.number || table._id}`} className="flex min-w-0 items-center gap-2">
+          <Link href={table ? `/table/${table.number || table._id}` : "/"} className="flex min-w-0 items-center gap-2">
             <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
               <Image
-                src="/assets/Chef Hat Cutlery Emblem.png"
-                alt="RestaurantOS logo"
+                src={restaurant.logo}
+                alt={`${restaurant.name} logo`}
                 width={56}
                 height={28}
                 className="h-7 w-auto object-contain"
               />
             </div>
             <div className="min-w-0 leading-tight">
-              <span className="text-lg font-extrabold tracking-tight">
-                Foodie<span className="text-ros-accent">Hub</span>
+                <span className="text-lg font-extrabold tracking-tight">
+                  {brandLead || RESTAURANT_BRAND.name}<span className="text-ros-accent">{brandRest.length ? ` ${brandRest.join(" ")}` : ""}</span>
               </span>
               <p className="text-[10px] font-medium tracking-wide text-muted-foreground">
                 Eat &nbsp;•&nbsp; Play &nbsp;•&nbsp; Enjoy
@@ -69,14 +86,14 @@ export function CustomerHeader({ table }: { table: { _id: string; number: string
             </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <button
+            {table && !waiter && <button
               onClick={callWaiter}
               disabled={calling}
               className="flex items-center gap-1.5 rounded-full border border-ros-accent/40 bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:bg-ros-accent/10 disabled:opacity-50"
             >
               <Bell className="size-3.5 text-ros-accent" />
               Call Waiter
-            </button>
+            </button>}
             <button
               onClick={() => setSearchOpen(true)}
               className="flex size-9 items-center justify-center rounded-full border border-ros-accent/40 bg-background shadow-sm transition hover:bg-ros-accent/10"
@@ -84,9 +101,25 @@ export function CustomerHeader({ table }: { table: { _id: string; number: string
             >
               <Search className="size-4" />
             </button>
+            {(waiter || manager) && <button
+              onClick={() => setProfileOpen((value) => !value)}
+              className="flex size-9 items-center justify-center rounded-full bg-ros-accent text-sm font-bold text-white shadow-sm"
+              aria-label={manager ? "Manager profile" : "Waiter profile"}
+              aria-expanded={profileOpen}
+            >
+              {((manager?.name || waiter?.name || "").trim()[0] || waiter?.email[0] || "M").toUpperCase()}
+            </button>}
           </div>
         </div>
       </header>
+
+      {(waiter || manager) && profileOpen && <div className="fixed right-3 top-16 z-50 w-64 rounded-2xl border bg-background p-4 shadow-xl">
+        <p className="truncate text-sm font-bold">{manager?.name || waiter?.name || waiter?.email}</p>
+        <p className="text-xs text-muted-foreground">{manager ? "Manager" : "Waiter"}</p>
+        {(manager || waiter) && <button type="button" className="mt-4 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-destructive hover:bg-muted">
+          <LogOut className="size-4" /> Log out
+        </button>}
+      </div>}
 
       {searchOpen && (
         <div className="fixed inset-0 z-50 bg-black/40" onClick={() => setSearchOpen(false)}>
@@ -111,7 +144,7 @@ export function CustomerHeader({ table }: { table: { _id: string; number: string
                 results.map((m) => (
                   <div key={m._id} className="flex items-center gap-3 border-b py-2 last:border-0">
                     <div className="relative size-12 overflow-hidden rounded-lg bg-muted">
-                      <Image src={m.image} alt={m.name} fill className="object-cover" />
+                      <MenuImage src={m.image} alt={m.name} sizes="48px" />
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium">{m.name}</p>

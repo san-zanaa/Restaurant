@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 /** Hero banner: full-width artwork with the offer copy on the LEFT. */
-export function HeroOfferBanner({ tableId }: { tableId?: string }) {
-  const href = tableId ? `/table/${tableId}/menu` : "#";
+export function HeroOfferBanner({ tableId, href: explicitHref }: { tableId?: string; href?: string }) {
+  const href = explicitHref ?? (tableId ? `/table/${tableId}/menu` : "/");
 
   return (
     <div className="mx-4 mt-4">

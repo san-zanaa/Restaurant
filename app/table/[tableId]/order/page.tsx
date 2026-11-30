@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/customer/cart-context";
 import { useToast } from "@/components/customer/toast-provider";
@@ -9,6 +9,7 @@ import { OrderSummary } from "@/components/customer/order-summary";
 import { OrderProgressTracker } from "@/components/customer/order-progress-tracker";
 import { ConfirmationCodeCard } from "@/components/customer/confirmation-code-card";
 import { OrderReceipt } from "@/components/customer/order-receipt";
+import { formatPrice } from "@/lib/format";
 
 
 const statusLabel: Record<string, string> = {
@@ -22,12 +23,16 @@ const statusLabel: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-export default function OrderPage() {
-  const { table, items, subtotal, clear, order, setOrder, submissionId, resetSubmission } = useCart();
+export default function OrderPage({ requireTableSelection = false }: { requireTableSelection?: boolean }) {
+  const { table, items, subtotal, clear, order, orders, setOrder, submissionId, resetSubmission } = useCart();
   const { toast } = useToast();
   const [charges, setCharges] = useState({ taxRate: 0.08, serviceChargeRate: 0.05, discountRate: 0 });
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "online">("cash");
   const [submitting, setSubmitting] = useState(false);
+  const [tableNumber, setTableNumber] = useState(table?.number ?? "");
+  const [activeTables, setActiveTables] = useState<{ id: string; number: string; name: string }[]>([]);
+  const [selectedTableId, setSelectedTableId] = useState("");
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -37,6 +42,17 @@ export default function OrderPage() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!requireTableSelection) return;
+    fetch("/api/waiter/tables", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load tables");
+        setActiveTables(data.tables ?? []);
+      })
+      .catch((error) => toast(error instanceof Error ? error.message : "Could not load tables", "error"));
+  }, [requireTableSelection, toast]);
 
   useEffect(() => {
     if (!order) return;
@@ -59,15 +75,32 @@ export default function OrderPage() {
   const total = subtotal + tax + serviceCharge - discount;
 
   const submit = async () => {
-    if (items.length === 0 || submitting) return;
+    if (items.length === 0 || submittingRef.current) return;
+    if (!requireTableSelection && !table && !tableNumber.trim()) {
+      toast("Enter your table number", "error");
+      return;
+    }
+    if (requireTableSelection && !selectedTableId) {
+      toast("Select an active table", "error");
+      return;
+    }
+    submittingRef.current = true;
     setSubmitting(true);
     try {
+      const selectedTable = activeTables.find((activeTable) => activeTable.id === selectedTableId);
+      let tableId = requireTableSelection ? selectedTableId : table?._id;
+      if (!requireTableSelection && !tableId) {
+        const tableRes = await fetch(`/api/tables/${encodeURIComponent(tableNumber.trim())}`);
+        const tableData = await tableRes.json();
+        if (!tableRes.ok) throw new Error(tableData.error || "Table not found");
+        tableId = tableData.table._id;
+      }
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tableId: table._id,
-          tableNumber: table.number,
+          tableId,
+          tableNumber: selectedTable?.number ?? table?.number ?? tableNumber.trim(),
           items: items.map((e) => ({ menuItemId: e.menuItem._id, quantity: e.quantity, note: e.note })),
           paymentMethod,
           submissionId,
@@ -83,13 +116,14 @@ export default function OrderPage() {
       const msg = e instanceof Error ? e.message : "Failed to submit order";
       toast(msg, "error");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
 
-  if (order) {
+  if (order && items.length === 0) {
     return (
-      <div className="space-y-4 px-4 pt-4">
+      <div className="space-y-4 px-4 pt-4 pb-6">
         <div className="rounded-2xl border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
@@ -109,21 +143,38 @@ export default function OrderPage() {
         <OrderProgressTracker status={order.status} />
         <ConfirmationCodeCard code={order.confirmationCode} />
         <OrderReceipt order={order} />
+        <OrderHistory orders={orders.filter((savedOrder) => savedOrder._id !== order._id)} />
       </div>
     );
   }
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-28">
+      <OrderHistory orders={orders} />
       <div className="rounded-2xl border bg-card p-4 shadow-sm">
         <p className="text-xs text-muted-foreground">Table Number</p>
-        <p className="text-lg font-bold">{table.number}</p>
+        {requireTableSelection ? (
+          <select value={selectedTableId} onChange={(event) => setSelectedTableId(event.target.value)} className="mt-1 w-full rounded-xl border bg-background px-3 py-2.5" aria-label="Select table">
+            <option value="">Select a table</option>
+            {activeTables.map((activeTable) => <option key={activeTable.id} value={activeTable.id}>{activeTable.name || `Table ${activeTable.number}`}</option>)}
+          </select>
+        ) : table ? (
+          <p className="text-lg font-bold">{table.number}</p>
+        ) : (
+          <input
+            value={tableNumber}
+            onChange={(event) => setTableNumber(event.target.value)}
+            placeholder="Enter your table number"
+            aria-label="Table number"
+            className="mt-1 w-full rounded-xl border bg-background px-3 py-2 text-base"
+          />
+        )}
       </div>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border bg-card p-8 text-center shadow-sm">
           <p className="text-sm text-muted-foreground">Your cart is empty.</p>
-          <Link href={`/table/${table.number || table._id}/menu`} className="mt-3 inline-block rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <Link href={table ? `/table/${table.number || table._id}/menu` : "/"} className="mt-3 inline-block rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
             Browse Menu
           </Link>
         </div>
@@ -135,7 +186,7 @@ export default function OrderPage() {
             ))}
           </div>
           <Link
-            href={`/table/${table.number || table._id}/menu`}
+            href={table ? `/table/${table.number || table._id}/menu` : "/"}
             className="block rounded-xl border border-dashed p-3 text-center text-sm font-medium text-primary"
           >
             + Add More Items
@@ -171,5 +222,23 @@ export default function OrderPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+function OrderHistory({ orders }: { orders: import("@/lib/types").Order[] }) {
+  if (orders.length === 0) return null;
+  return (
+    <section className="space-y-2 rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <h2 className="text-sm font-bold">Earlier orders this session</h2>
+      {[...orders].reverse().map((savedOrder) => (
+        <div key={savedOrder._id} className="flex items-start justify-between gap-3 border-t border-dashed pt-2 text-xs">
+          <div>
+            <p className="font-semibold">Table {savedOrder.tableNumber} · Order #{savedOrder._id.slice(-6).toUpperCase()}</p>
+            <p className="mt-0.5 text-muted-foreground">Code: <span className="font-bold tracking-wider text-foreground">{savedOrder.confirmationCode}</span> · {statusLabel[savedOrder.status] || savedOrder.status}</p>
+          </div>
+          <p className="shrink-0 font-semibold">{formatPrice(savedOrder.total)}</p>
+        </div>
+      ))}
+    </section>
   );
 }

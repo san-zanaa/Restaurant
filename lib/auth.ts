@@ -10,6 +10,29 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "customer",
+        input: false,
+      },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        after: async (session) => {
+          const lastLoginAt = new Date().toISOString();
+          await db.collection("staff").updateOne(
+            { userId: session.userId, status: "active" },
+            { $set: { lastLoginAt } },
+          );
+        },
+      },
+    },
+  },
   database: mongodbAdapter(db, {
     client: mongoClient,
   }),

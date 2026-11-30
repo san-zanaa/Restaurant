@@ -12,7 +12,7 @@ import type { Category, MenuItem } from "@/lib/types";
 
 export default function CustomerHomePage() {
   const { table } = useCart();
-  const tableId = table.number || table._id;
+  const tableId = table ? table.number || table._id : "";
 
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -34,6 +34,8 @@ export default function CustomerHomePage() {
     const flagged = items.filter((i) => i.featured || i.isPopular);
     return (flagged.length > 0 ? flagged : items.slice(0, 10)).slice(0, 10);
   }, [items]);
+
+  if (!table) return null;
 
   return (
     <div className="pb-4">

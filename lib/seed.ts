@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/mongodb";
 import type { MenuItem } from "@/lib/types";
+import { DEFAULT_WIFI_SETTINGS } from "@/lib/restaurant-config";
 
 const IMG = (id: string) => `https://images.unsplash.com/${id}?w=800&q=80&auto=format&fit=crop`;
 
@@ -37,9 +38,7 @@ export async function ensureSeed() {
   if ((await settingsCol.countDocuments({ key: "wifi" })) === 0) {
     await settingsCol.insertOne({
       key: "wifi",
-      visible: true,
-      ssid: "RestaurantOS_Guest",
-      password: "welcome123",
+      ...DEFAULT_WIFI_SETTINGS,
     });
   }
   if ((await settingsCol.countDocuments({ key: "charges" })) === 0) {

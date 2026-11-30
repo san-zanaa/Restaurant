@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { ensureSeed } from "@/lib/seed";
-import { ObjectId, type Document } from "mongodb";
+import { MongoServerError, ObjectId, type Document } from "mongodb";
 
 function genCode() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -25,9 +25,17 @@ export async function POST(req: Request) {
 
     const db = await getDb();
 
-    // idempotency
+    const ordersCollection = db.collection("orders");
+    // A partial unique index makes retries with the same submission id atomic,
+    // while leaving older documents without a submission id unaffected.
+    await ordersCollection.createIndex(
+      { submissionId: 1 },
+      { unique: true, partialFilterExpression: { submissionId: { $type: "string" } } },
+    );
+
+    // Idempotency: return an already-created order for a retried submission.
     if (submissionId) {
-      const existing = await db.collection("orders").findOne({ submissionId });
+      const existing = await ordersCollection.findOne({ submissionId });
       if (existing) {
         return NextResponse.json({ order: { ...existing, _id: existing._id.toString() } });
       }
@@ -106,7 +114,18 @@ export async function POST(req: Request) {
       updatedAt: now,
     };
 
-    const r = await db.collection("orders").insertOne(doc);
+    let r;
+    try {
+      r = await ordersCollection.insertOne(doc);
+    } catch (error) {
+      if (submissionId && error instanceof MongoServerError && error.code === 11000) {
+        const existing = await ordersCollection.findOne({ submissionId });
+        if (existing) {
+          return NextResponse.json({ order: { ...existing, _id: existing._id.toString() } });
+        }
+      }
+      throw error;
+    }
 
     return NextResponse.json({ order: { ...doc, _id: r.insertedId.toString() } });
   } catch (e) {

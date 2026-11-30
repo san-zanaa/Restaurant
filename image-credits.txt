@@ -1,0 +1,376 @@
+Restaurant menu image credits
+==============================
+
+Unsplash photos are used under the Unsplash License: https://unsplash.com/license. Openverse photos use the item-specific CC license listed below.
+The original database image paths and filenames are retained. Missing-photo dishes intentionally use the apps built-in utensil placeholder.
+
+buffalo-wings.jpg - Buffalo Wings
+Source: https://unsplash.com/photos/buffalo-wings-and-seasoned-fries-ejcZOIlQ-24
+
+chicken-satay-skewers.jpg - Chicken Satay Skewers
+Source: https://unsplash.com/photos/chicken-satay-skewers-with-peanut-sauce-and-salad--B8jy23-QqM
+
+chicken-spring-rolls.jpg - Chicken Spring Rolls
+Source: https://unsplash.com/photos/spring-rolls-with-tomato-and-lettuce-xrrPikPQJf8
+
+garlic-bread.jpg - Garlic Bread
+Source: https://unsplash.com/photos/garlic-bread-yl33be56sbg
+
+avocado-toast.jpg - Avocado Toast
+Source: https://unsplash.com/photos/a-white-plate-topped-with-a-piece-of-toast-covered-in-avocado-P7oGUDHswIA
+
+loaded-nachos.jpg - Loaded Nachos
+Source: https://unsplash.com/photos/nachos-topped-with-melted-cheese-bacon-and-chives-5PkRWJ3ndOw
+
+mozzarella-sticks.jpg - Mozzarella Sticks
+Source: https://unsplash.com/photos/a-black-plate-topped-with-fried-food-next-to-a-cup-of-dipping-sauce-sdz8yS12NoY
+
+breakfast-burrito.jpg - Breakfast Burrito
+Source: https://unsplash.com/photos/cooked-food-on-grey-saucer-_Kmkc76IbJM
+
+Additional exact-dish photo credits
+===================================
+
+chocolate-milkshake.jpg - Chocolate Milkshake
+Source: https://unsplash.com/photos/a-chocolate-milkshake-with-sprinkles-on-top-fLt3Gr81_FY
+
+onion-rings.jpg - Onion Rings
+Source: https://unsplash.com/photos/a-white-plate-topped-with-onion-rings-next-to-a-bowl-of-dipping-sauce-hhq8Z76ODrU
+
+classic-beef-burger.jpg - Classic Beef Burger
+Source: https://unsplash.com/photos/a-close-up-of-a-hamburger-on-a-table-0ygrA2kXb8Y
+
+french-fries.jpg - French Fries
+Source: https://unsplash.com/photos/a-pile-of-french-fries-sitting-on-top-of-a-table-VzGdnv5URPI
+
+the-margherita.jpg - The Margherita
+Source: https://unsplash.com/photos/a-close-up-of-a-delicious-margherita-pizza-with-fresh-basil-iKm08jvdtxY
+
+chocolate-lava-cake.jpg - Chocolate Lava Cake
+Source: https://unsplash.com/photos/chocolate-cake-on-white-ceramic-plate-xcy-we47x9w
+
+classic-chicken-burger.jpg - Crispy Chicken Burger
+Source: https://unsplash.com/photos/a-crispy-chicken-burger-with-french-fries-Omyk3J_LPfk
+
+chicken-biryani-bowl.jpg - Chicken Biryani Bowl
+Source: https://unsplash.com/photos/white-ceramic-bowl-with-green-leaf-2hpTXgfy6pg
+
+chicken-nuggets.jpg - Chicken Nuggets
+Source: https://unsplash.com/photos/basket-of-fried-chicken-tenders-fries-and-popcorn-chicken-bG8sQGD8Bi8
+
+cheese-fries.jpg - Cheese Fries
+Source: https://unsplash.com/photos/french-fries-topped-with-cheese-and-meat-xy7BK6oDD2s
+
+classic-waffles.jpg - Classic Waffles
+Source: https://unsplash.com/photos/waffle-with-syrup-XNtwi0xmZr8
+
+hot-honey-pepperoni.jpg - Hot Honey Pepperoni
+Source: https://unsplash.com/photos/pepperoni-pizza-jkC1ul95ujQ
+
+mint-mojito.jpg - Mint Mojito
+Source: https://unsplash.com/photos/a-glass-with-a-green-drink-and-two-straws-SPeWOme775E
+
+new-york-cheesecake.jpg - New York Cheesecake
+Source: https://unsplash.com/photos/a-piece-of-cheesecake-on-a-white-plate-bu-9CTepErY
+
+Additional exact-dish photo credits
+===================================
+
+beef-bolognese-pasta.jpg - Beef Bolognese Pasta
+Source: https://unsplash.com/photos/a-white-plate-topped-with-spaghetti-and-meat-TfsE1bDfgWY
+License: Unsplash License
+
+beef-shawarma-wrap.jpg - Beef Shawarma
+Source: https://unsplash.com/photos/beef-shawarma-SNLfVYmL8os
+License: Unsplash License
+
+beef-rice-bowl.jpg - Beef and Fried Rice Bowl
+Source: https://www.pexels.com/photo/delicious-asian-fusion-beef-and-fried-rice-bowl-28573021/
+License: Pexels License: https://www.pexels.com/license/
+
+Additional photo credits
+========================
+
+beef-bolognese-pasta.jpg - Beef Bolognese Pasta
+Source: https://unsplash.com/photos/a-white-plate-topped-with-spaghetti-and-meat-TfsE1bDfgWY
+License: Unsplash License
+
+beef-shawarma-wrap.jpg - Beef Shawarma
+Source: https://unsplash.com/photos/beef-shawarma-SNLfVYmL8os
+License: Unsplash License
+
+beef-rice-bowl.jpg - Beef and Fried Rice Bowl
+Source: https://www.pexels.com/photo/delicious-asian-fusion-beef-and-fried-rice-bowl-28573021/
+License: Pexels Free License: https://www.pexels.com/license/
+
+classic-chocolate-brownie.jpg - Chocolate Brownie
+Source: https://unsplash.com/photos/a-rich-chocolate-brownie-on-a-white-plate-yBNwcGFDqBk
+License: Unsplash License
+
+veggie-delight-burger.jpg - Veggie Burger
+Source: https://unsplash.com/photos/veggie-burger-on-sandy-beach-l0d-8uG1dhs
+License: Unsplash License
+
+Additional photo credits
+========================
+
+baked-mac-and-cheese.jpg - Baked Mac and Cheese
+Source: https://www.pexels.com/photo/delicious-baked-mac-and-cheese-in-bowl-41172649/
+License: Pexels Free License: https://www.pexels.com/license/
+
+french-toast.jpg - French Toast with Strawberries
+Source: https://unsplash.com/photos/breakfast-french-toast-with-strawberries-cRsYqk34tzw
+License: Unsplash License
+
+Openverse photo credits
+=======================
+
+chicken-fried-rice.jpg - Chicken Fried Rice
+Creator: Incase.
+Source: https://www.flickr.com/photos/62021300@N00/3219266678
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+chicken-shawarma-wrap.jpg - Handmade Chicken Shawarma Wrap - Lavash
+Creator: Andy Li
+Source: https://commons.wikimedia.org/w/index.php?curid=130489661
+License: CC0 1.0
+License link: https://creativecommons.org/publicdomain/zero/1.0/
+
+classic-english-breakfast.jpg - Classic English Breakfast - Jones the Grocer, Chadstone AUD13
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/3224415701
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+classic-lemonade.jpg - Classic Lemonade
+Creator: Twilightin
+Source: https://commons.wikimedia.org/w/index.php?curid=144679911
+License: CC BY-SA 4.0
+License link: https://creativecommons.org/licenses/by-sa/4.0/
+
+club-sandwich.jpg - Lilian and David's Club Sandwich - Just Fine Food
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/2145874266
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+creamy-alfredo-pasta.jpg - A bowl of creamy Alfredo penne pasta garnished with parsley, featuring diced green peppers and chicken, served with a slice of garlic bread.
+Creator: Midhun P
+Source: https://wordpress.org/photos/photo/4026a16b23/
+License: CC0 1.0
+License link: https://creativecommons.org/publicdomain/zero/1.0/
+
+crispy-chicken-wrap.jpg - 2017-07-08 AT Wien 10 Favoriten, McDonald's Wien Hauptbahnhof Vorplatz, Tomato Salsa Crispy Chicken Wrap (49663296931)
+Creator: Paul Korecky
+Source: https://commons.wikimedia.org/w/index.php?curid=110785997
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+fresh-lime-soda.jpg - Free fresh lime soda image
+Creator: Unknown creator
+Source: https://www.rawpixel.com/image/5927937/photo-image-background-public-domain-celebration
+License: CC0 1.0
+License link: https://creativecommons.org/publicdomain/zero/1.0/
+
+fruit-and-yogurt-bowl.jpg - Fruit, yogurt and honey
+Creator: Average Jane
+Source: https://www.flickr.com/photos/64401168@N00/3604928038
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+garden-fresh-salad.jpg - Burger King Chicken B.L.T. Garden Fresh Salad Cheese
+Creator: theimpulsivebuy
+Source: https://www.flickr.com/photos/27410581@N07/6850018430
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+garden-party-pizza.jpg - NYC Pizza Expedition 2009 stop #7
+Creator: jasoneppink
+Source: https://www.flickr.com/photos/38102495@N00/3848174825
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+grilled-chicken-sandwich.jpg - Grilled chicken sandwich
+Creator: stu_spivack
+Source: https://www.flickr.com/photos/35034346243@N01/46825772
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+iced-caramel-latte.jpg - Iced caramel latte
+Creator: Yashfaahmad123
+Source: https://commons.wikimedia.org/w/index.php?curid=166019792
+License: CC0 1.0
+License link: https://creativecommons.org/publicdomain/zero/1.0/
+
+lasagna-al-forno.jpg - Lasagna al forno (2)
+Creator: Schellenberg
+Source: https://commons.wikimedia.org/w/index.php?curid=137948426
+License: CC BY-SA 4.0
+License link: https://creativecommons.org/licenses/by-sa/4.0/
+
+mango-smoothie.jpg - Mango smoothie from Organico cafe
+Creator: Christine Rondeau
+Source: https://www.flickr.com/photos/56846157@N00/5549130494
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+mashed-potatoes.jpg - Mmm..fried chicken with mashed potatoes and gravy
+Creator: jeffreyw
+Source: https://www.flickr.com/photos/7927684@N03/4417853749
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+mushroom-swiss-burger.jpg - Mushroom Swiss burger with garlic ketchup (18463383803)
+Creator: jeffreyw
+Source: https://commons.wikimedia.org/w/index.php?curid=41312882
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+oreo-cheesecake.jpg - Oreo Cheesecake
+Creator: Happy Tummy
+Source: https://www.flickr.com/photos/29198474@N05/2981316035
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+pancake-stack.jpg - starting from the flagged plate, clockwise: Ron's Alice in Wonderland, our friend Carol's Pancake Stack, and my 'It' pancake.. ['It' for 'This is IT!'] #pancakeparlour #lovelypancakes #pancakes
+Creator: maeyow
+Source: https://www.flickr.com/photos/43584526@N06/21030872833
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+philly-cheese-steak-sandwich.jpg - McDonald's Philly Cheese Steak Sandwich
+Creator: theimpulsivebuy
+Source: https://www.flickr.com/photos/27410581@N07/4762642420
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+potato-wedges.jpg - Potato Wedges with Sour Cream and Sweet Chilli Sauce - The Frying Pan Inn, Falls Creek
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/1039253461
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+seafood-linguine.jpg - Seafood Linguine
+Creator: Prayitno / Thank you for (12 millions +) view
+Source: https://www.flickr.com/photos/34128007@N04/25298644489
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+shrimp-fried-rice.jpg - Fruit and Shrimp fried rice
+Creator: Phil Denton
+Source: https://www.flickr.com/photos/37475039@N04/8737820128
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+spicy-chicken-burger.jpg - Spicy Chicken Burger at Jollibee
+Creator: daniel0685
+Source: https://www.flickr.com/photos/57511216@N04/51995129769
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+steamed-vegetables.jpg - Brown rice & steamed vegetables with Rawsanna sauce.
+Creator: Lablascovegmenu
+Source: https://www.flickr.com/photos/35022955@N06/4995851633
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+strawberry-pancakes.jpg - Strawberry Pancake - ?n Dessert House
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/2436454358
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+teriyaki-chicken-bowl.jpg - Teriyaki Chicken and Scrambled Egg Rice Bowl - Cocoro Cafe, QVM
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/3121715379
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+thai-basil-chicken-rice.jpg - Basil Fried Rice with Chicken - Mint Thai, Centro Box Hill North AUD9
+Creator: avlxyz
+Source: https://www.flickr.com/photos/10559879@N00/3452274940
+License: CC BY-SA 2.0
+License link: https://creativecommons.org/licenses/by-sa/2.0/
+
+tiramisu.jpg - turkish coffee and tiramisu
+Creator: blhphotography
+Source: https://www.flickr.com/photos/55146360@N00/501306828
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+watermelon-juice.jpg - Watermelon Juice
+Creator: Sikachu!
+Source: https://www.flickr.com/photos/68535680@N00/4782853161
+License: CC BY 2.0
+License link: https://creativecommons.org/licenses/by/2.0/
+
+chicken-pesto-pasta.jpg - Chicken Pesto Pasta
+Source: https://www.pexels.com/photo/pasta-with-vegetables-on-ceramic-bowl-4730680/
+License: Pexels License: https://www.pexels.com/license/
+
+smoky-bbq-chicken-pizza.jpg - BBQ Chicken Pizza
+Source: https://www.pexels.com/photo/delicious-bbq-chicken-pizza-on-wooden-table-29839587/
+License: Pexels License: https://www.pexels.com/license/
+
+hawaiian-sunset-pizza.jpg - Hawaiian Pizza
+Source: https://www.pexels.com/photo/top-view-of-a-pizza-on-a-wooden-cutting-board-20115309/
+License: Pexels License: https://www.pexels.com/license/
+
+red-velvet-cake.jpg - Red Velvet Cake
+Source: https://www.pexels.com/photo/close-up-of-a-slice-of-red-velvet-cake-30877397/
+License: Pexels License: https://www.pexels.com/license/
+
+bbq-beef-burger.jpg - BBQ Beef Burger
+Source: https://www.pexels.com/photo/burger-with-cheese-tomatoes-and-lettuce-2983102/
+License: Pexels License: https://www.pexels.com/license/
+
+beef-fried-rice.jpg - Beef Fried Rice
+Source: https://www.pexels.com/photo/cooked-food-on-the-bowl-6378643/
+License: Pexels License: https://www.pexels.com/license/
+
+cheese-omelette.jpg - Cheese Omelette
+Source: https://www.pexels.com/photo/omelette-with-melted-cheese-and-basil-18363027/
+License: Pexels License: https://www.pexels.com/license/
+
+creamy-mushroom-pasta.jpg - Creamy Mushroom Pasta
+Source: https://www.pexels.com/photo/pasta-with-mushrooms-on-a-black-plate-a-bowl-of-salad-and-a-dipping-sauce-19805083/
+License: Pexels License: https://www.pexels.com/license/
+
+cheesy-garlic-toast.jpg - Cheesy Garlic Toast
+Source: https://www.pexels.com/photo/a-cheesy-garlic-bread-on-a-ceramic-plate-9951852/
+License: Pexels License: https://www.pexels.com/license/
+
+Placeholder dishes / database image filenames
+----------------------------------------------
+bbq-chicken-panini.jpg
+beef-steak-rice-bowl.jpg
+caramel-pudding.webp
+chicken-breakfast-bagel.jpg
+chicken-cheese-balls.jpg
+chicken-sausage-breakfast.jpg
+chocolate-fudge-sundae.jpg
+coleslaw-salad.jpg
+crispy-chicken-wings.jpg
+crispy-fish-burger.jpg
+crispy-zinger-burger.jpg
+double-cheese-burger.jpg
+egg-and-cheese-sandwich.jpg
+four-cheese-dream.jpg
+grilled-salmon-rice-bowl.jpg
+iced-americano.jpg
+lemon-garlic-pasta.jpg
+loaded-supreme-pizza.jpg
+mediterranean-veggie-wrap.jpg
+mushroom-cheese-toast.jpg
+mushroom-truffle-pizza.jpg
+smoky-bbq-chicken-burger.jpg
+spicy-arrabbiata-pasta.jpg
+spicy-beef-volcano.jpg
+spicy-chicken-penne.jpg
+strawberry-milkshake.jpg
+stuffed-jalapeno-poppers.jpg
+tandoori-chicken-tikka-pizza.jpg
+tuna-melt-sandwich.jpg
+vanilla-milkshake.jpg
+vegetable-rice-bowl.jpg

@@ -1,10 +1,10 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { CartEntry, MenuItem, Order, TableInfo } from "@/lib/types";
 
 type CartContextValue = {
-  table: TableInfo;
+  table: TableInfo | null;
   items: CartEntry[];
   addItem: (item: MenuItem) => void;
   setQuantity: (id: string, qty: number) => void;
@@ -14,6 +14,7 @@ type CartContextValue = {
   totalCount: number;
   subtotal: number;
   order: Order | null;
+  orders: Order[];
   setOrder: (order: Order | null) => void;
   submissionId: string;
   resetSubmission: () => void;
@@ -21,10 +22,21 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-export function CartProvider({ table, children }: { table: TableInfo; children: React.ReactNode }) {
+export function CartProvider({ table, children }: { table: TableInfo | null; children: React.ReactNode }) {
   const [items, setItems] = useState<CartEntry[]>([]);
-  const [order, setOrder] = useState<Order | null>(null);
+  const [order, setOrderState] = useState<Order | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
+
+  const setOrder = useCallback((nextOrder: Order | null) => {
+    setOrderState(nextOrder);
+    if (!nextOrder) return;
+    setOrders((previous) => {
+      const index = previous.findIndex((savedOrder) => savedOrder._id === nextOrder._id);
+      if (index < 0) return [...previous, nextOrder];
+      return previous.map((savedOrder) => savedOrder._id === nextOrder._id ? nextOrder : savedOrder);
+    });
+  }, []);
 
   const addItem = (item: MenuItem) => {
     setItems((prev) => {
@@ -72,11 +84,12 @@ export function CartProvider({ table, children }: { table: TableInfo; children: 
       totalCount,
       subtotal,
       order,
+      orders,
       setOrder,
       submissionId,
       resetSubmission,
     }),
-    [table, items, totalCount, subtotal, order, submissionId]
+    [table, items, totalCount, subtotal, order, orders, submissionId, setOrder]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
