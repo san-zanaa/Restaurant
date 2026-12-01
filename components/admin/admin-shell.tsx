@@ -10,6 +10,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  MoreHorizontal,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -30,7 +31,6 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -44,6 +44,12 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/customer/toast-provider";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -91,6 +97,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
   const pathname = usePathname() ?? "/admin";
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const current = useMemo(() => findItem(pathname), [pathname]);
 
   const signOut = async () => {
@@ -117,7 +124,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
     <TooltipProvider>
       <ToastProvider>
         <SidebarProvider>
-          <Sidebar side="left" variant="inset" collapsible="icon">
+          <Sidebar side="left" variant="inset" collapsible="icon" className="hidden md:flex">
             <SidebarHeader>
               <div className="flex items-center gap-2.5 px-2 py-1.5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ros-accent/10">
@@ -194,7 +201,6 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
 
           <SidebarInset>
             <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
-              <SidebarTrigger className="md:hidden" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                   <Link href="/admin" className="hover:text-foreground">Admin</Link>
@@ -215,13 +221,76 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
               </Button>
             </header>
 
-            <main className={cn("manager-print-content flex-1 px-4 py-6 md:px-6 lg:px-8", "mx-auto w-full max-w-[1500px]")}>
+            <main className={cn("manager-print-content flex-1 px-4 py-6 pb-28 md:px-6 md:py-6 md:pb-6 lg:px-8", "mx-auto w-full max-w-[1500px]")}>
               <div className="mb-5 hidden md:block">
                 <p className="text-sm text-muted-foreground">{current.description}</p>
               </div>
               {children}
             </main>
           </SidebarInset>
+
+          {/* Mobile bottom nav */}
+          <nav className="bg-gradient-cream fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
+            <div className="mx-auto flex max-w-md items-center justify-around px-1.5 py-2">
+              {[
+                { href: "/admin", label: "Home", icon: LayoutDashboard },
+                { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+                { href: "/admin/approvals", label: "Approvals", icon: BadgeCheck },
+              ].map(({ href, label, icon: Icon }) => {
+                const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex flex-1 flex-col items-center gap-0.5 rounded-full px-1.5 py-2 text-[11px] transition",
+                      active ? "bg-[#fff3d6] font-semibold text-ros-accent shadow-sm dark:bg-white/10 dark:text-ros-accent" : "text-muted-foreground hover:bg-muted",
+                    )}
+                  >
+                    <Icon className="size-5" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setMoreOpen(true)}
+                aria-label="More"
+                className="flex flex-1 flex-col items-center gap-0.5 rounded-full px-1.5 py-2 text-[11px] text-muted-foreground transition hover:bg-muted"
+              >
+                <MoreHorizontal className="size-5" />
+                <span>More</span>
+              </button>
+            </div>
+          </nav>
+
+          <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+            <SheetContent side="bottom" className="max-h-[80vh]">
+              <SheetHeader>
+                <SheetTitle>Admin menu</SheetTitle>
+              </SheetHeader>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {allItems.map((item) => {
+                  const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMoreOpen(false)}
+                      className={cn(
+                        "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-xs font-semibold transition",
+                        active ? "border-ros-accent bg-ros-accent/10 text-ros-accent" : "border-border/70 bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      <item.icon className="size-5" />
+                      <span className="text-center leading-tight">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </SheetContent>
+          </Sheet>
         </SidebarProvider>
       </ToastProvider>
     </TooltipProvider>

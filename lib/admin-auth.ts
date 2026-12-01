@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { hasAdminAccess } from "@/lib/roles";
+import { resolveRole } from "@/lib/role-verification";
 
 export { hasAdminAccess };
 
@@ -20,9 +21,12 @@ export async function getAdminSessionUser(): Promise<AdminSessionUser | null> {
 }
 
 export async function isAdminRequest() {
-  if (isLocalAdminDevelopment) return true;
-  const user = await getAdminSessionUser();
-  return hasAdminAccess(user?.role);
+  // restaurant-server is the authority for the admin role; it falls back to
+  // the local session when the service is unreachable.
+  const resolution = await resolveRole();
+  if (resolution.status === "rejected") return false;
+  if (resolution.status === "anonymous") return isLocalAdminDevelopment;
+  return hasAdminAccess(resolution.role);
 }
 
 export async function requireAdmin() {

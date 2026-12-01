@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { ensureSeed } from "@/lib/seed";
 import { requireManager } from "@/lib/manager-auth";
+import { resolveRole } from "@/lib/role-verification";
 import { resolveMenuImage } from "@/lib/menu-image";
 import { validateMenuDish } from "@/lib/menu-management";
 
@@ -78,6 +79,16 @@ export async function DELETE(request: Request) {
     const db = await getDb();
     const current = await db.collection("menuItems").findOne({ _id: new ObjectId(body.id) }, { projection: { name: 1, categoryName: 1, price: 1, description: 1, image: 1 } });
     if (!current) return NextResponse.json({ error: "Dish not found" }, { status: 404 });
+
+    const resolution = await resolveRole();
+    const isAdmin = resolution.status !== "anonymous" && resolution.status !== "rejected" && resolution.role === "admin";
+
+    if (isAdmin) {
+      // Admins delete directly — no approval required.
+      await db.collection("menuItems").deleteOne({ _id: new ObjectId(body.id) });
+      return NextResponse.json({ ok: true, deleted: true });
+    }
+
     const now = new Date().toISOString();
     const result = await db.collection("menuChangeRequests").insertOne({ action: "delete", menuItemId: new ObjectId(body.id), dishSnapshot: { name: current.name, categoryName: current.categoryName, price: current.price, description: current.description, image: current.image }, status: "pending", createdAt: now, updatedAt: now });
     return NextResponse.json({ ok: true, approval: "pending", changeId: String(result.insertedId) }, { status: 202 });

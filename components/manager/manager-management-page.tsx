@@ -4,6 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Plus, RefreshCw, Utensils, Users, X } from "lucide-react";
 import Link from "next/link";
 
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+
 type Section = "tables" | "staff";
 type Row = { _id: string; number?: string; name: string; phone?: string; active?: boolean; status?: string; createdAt?: string; lastLogin?: string | null; confirmedToday?: number; codeStatus?: string; codeExpiresAt?: string | null };
 
@@ -63,37 +69,128 @@ export function ManagerManagementPage({
   }
 
   const Icon = config.icon;
-  return <div className="space-y-4 px-4 pt-4 pb-4">
-    <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
-    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p><h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Waiters" : config.heading}</h1><p className="mt-1 text-sm text-muted-foreground">{config.description}</p></header>
-    {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-    {notice && <p role="status" className="break-all rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
-    {section === "tables" && <button type="button" onClick={() => setAddOpen((open) => !open)} className="btn flex w-full items-center justify-center gap-2 rounded-xl border-ros-accent bg-ros-accent px-4 py-3 text-sm font-bold text-white hover:brightness-105"><Plus className="size-4" /> Add table</button>}
-    {section === "staff" && <button type="button" onClick={() => setAddOpen((open) => !open)} className="btn flex w-full items-center justify-center gap-2 rounded-xl border-ros-accent bg-ros-accent px-4 py-3 text-sm font-bold text-white hover:brightness-105"><Plus className="size-4" /> Add waiter</button>}
-    {addOpen && <form className="card card-border space-y-3 rounded-2xl border bg-card p-4" onSubmit={(event) => {
-      event.preventDefault();
-      void request("POST", section === "tables" ? { number: form.number, name: form.name || `Table ${form.number}` } : { name: form.name, phone: form.phone });
-    }}>
-      <div className="flex items-center justify-between"><h2 className="font-bold">{section === "tables" ? "Add table" : "Add waiter"}</h2><button type="button" onClick={() => setAddOpen(false)} aria-label="Close form" className="rounded-full p-1 hover:bg-muted"><X className="size-4" /></button></div>
-      {section === "tables" ? <><Field label="Table number" value={form.number} onChange={(number) => setForm({ ...form, number })} placeholder="For example T9" required /><Field label="Display name" value={form.name} onChange={(name) => setForm({ ...form, name })} placeholder="Optional" /></> : <><Field label="Waiter name" value={form.name} onChange={(name) => setForm({ ...form, name })} required /><Field label="Phone number" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} required /></>}
-      <button disabled={busy} className="w-full rounded-xl bg-ros-accent px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{section === "tables" ? "Add table" : "Create onboarding code"}</button>
-    </form>}
-    <section className="space-y-3">
-      <div className="flex items-center justify-between"><h2 className="text-base font-bold">{section === "tables" ? "All tables" : "Waiters list"}</h2><button onClick={() => void load()} aria-label="Refresh" className="rounded-xl border bg-card p-2"><RefreshCw className="size-4" /></button></div>
-      {loading ? <p role="status" className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Loading…</p> : !rows.length ? <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Nothing to show yet.</p> : rows.map((row) => <article key={row._id} className="card card-border rounded-2xl border border-border/70 bg-card shadow-sm">
-        {section === "tables" ? <div className="flex items-center gap-3 p-4"><span className="flex size-10 items-center justify-center rounded-xl bg-ros-accent/10 text-ros-accent"><Icon className="size-5" /></span><span className="min-w-0 flex-1"><span className="block font-bold">{row.name}</span><span className="text-xs text-muted-foreground">{row.number} · {row.active ? "Active" : "Removed"}</span></span><button disabled={busy || !row.active} onClick={() => void request("PATCH", { id: row._id, active: false })} className="rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-40">Remove</button></div>
-          : <button type="button" onClick={() => setSelectedStaff(row)} className="flex w-full items-center gap-3 p-4 text-left"><span className="flex size-10 items-center justify-center rounded-full bg-ros-accent/10 text-sm font-bold text-ros-accent">{row.name.trim()[0]?.toUpperCase() || "W"}</span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{row.name}</span><span className="block truncate text-xs text-muted-foreground">{row.phone || "No phone"}</span></span><span className="rounded-full bg-muted px-2 py-1 text-[10px] font-semibold capitalize">{row.status === "invited" ? "Active" : row.status}</span></button>}
-      </article>)}
-    </section>
-    {selectedStaff && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-3 pb-3" onClick={() => setSelectedStaff(null)}><section role="dialog" aria-modal="true" aria-labelledby="waiter-profile-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-md space-y-4 rounded-3xl border bg-card p-5 shadow-xl">
-      <div className="flex items-start justify-between"><div><h2 id="waiter-profile-title" className="text-lg font-extrabold">{selectedStaff.name}</h2><p className="text-sm text-muted-foreground">{selectedStaff.phone || "No phone number"}</p></div><button type="button" onClick={() => setSelectedStaff(null)} aria-label="Close profile" className="rounded-full p-2 hover:bg-muted"><X className="size-4" /></button></div>
-      <div className="space-y-2 rounded-xl bg-muted/60 p-3 text-sm"><p>Date added: {formatDate(selectedStaff.createdAt)}</p><p>Status: <span className="capitalize">{selectedStaff.status === "invited" ? "Active" : selectedStaff.status}</span></p><p>Last login: {selectedStaff.lastLogin ? formatDate(selectedStaff.lastLogin) : "Never"}</p><p>Orders confirmed today: {selectedStaff.confirmedToday ?? 0}</p><p>Onboarding code: <span className="capitalize">{selectedStaff.codeStatus || "Unused"}</span>{selectedStaff.codeExpiresAt && <span> · Expires {formatDate(selectedStaff.codeExpiresAt)}</span>}</p></div>
-      <div className="grid grid-cols-2 gap-2">{selectedStaff.status === "disabled" ? <button disabled={busy} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "enable" }, selectedStaff)} className="btn btn-outline rounded-xl px-3 py-2.5 text-sm font-semibold">Enable</button> : <button disabled={busy || selectedStaff.status === "removed"} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "disable" }, selectedStaff)} className="btn btn-outline rounded-xl px-3 py-2.5 text-sm font-semibold disabled:opacity-40">Disable</button>}
-        <button disabled={busy || selectedStaff.status === "removed"} onClick={() => { if (window.confirm("Are you sure?")) void request("PATCH", { id: selectedStaff._id, action: "remove" }, selectedStaff); }} className="btn btn-outline rounded-xl px-3 py-2.5 text-sm font-semibold text-destructive">Remove</button>
-        <button disabled={busy || selectedStaff.status === "removed"} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "reset" }, selectedStaff)} className="btn btn-outline col-span-2 rounded-xl px-3 py-2.5 text-sm font-semibold">Reset code</button></div>
-    </section></div>}
-  </div>;
+  return (
+    <div className="space-y-4">
+      <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
+      <header>
+        <p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p>
+        <h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Waiters" : config.heading}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{config.description}</p>
+      </header>
+      {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+      {notice && <p role="status" className="break-all rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
+      <Button type="button" onClick={() => setAddOpen((open) => !open)} className="w-full">
+        <Plus className="size-4" /> {section === "tables" ? "Add table" : "Add waiter"}
+      </Button>
+      {addOpen && (
+        <Card className="border-border/70 shadow-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-bold">{section === "tables" ? "Add table" : "Add waiter"}</CardTitle>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => setAddOpen(false)} aria-label="Close form"><X className="size-4" /></Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <form onSubmit={(event) => { event.preventDefault(); void request("POST", section === "tables" ? { number: form.number, name: form.name || `Table ${form.number}` } : { name: form.name, phone: form.phone }); }} className="space-y-3">
+              {section === "tables" ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Table number" value={form.number} onChange={(number) => setForm({ ...form, number })} placeholder="For example T9" required />
+                  <Field label="Display name" value={form.name} onChange={(name) => setForm({ ...form, name })} placeholder="Optional" />
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Waiter name" value={form.name} onChange={(name) => setForm({ ...form, name })} required />
+                  <Field label="Phone number" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} required />
+                </div>
+              )}
+              <Button type="submit" disabled={busy} className="w-full">{section === "tables" ? "Add table" : "Create onboarding code"}</Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold">{section === "tables" ? "All tables" : "Waiters list"}</h2>
+          <Button variant="outline" size="icon-sm" onClick={() => void load()} aria-label="Refresh"><RefreshCw className="size-4" /></Button>
+        </div>
+        {loading ? (
+          <p role="status" className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Loading…</p>
+        ) : !rows.length ? (
+          <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Nothing to show yet.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((row) => (
+              <Card key={row._id} className="border-border/70 shadow-sm">
+                <CardContent className="p-4">
+                  {section === "tables" ? (
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-10 items-center justify-center rounded-xl bg-ros-accent/10 text-ros-accent"><Icon className="size-5" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{row.name}</span>
+                        <span className="text-xs text-muted-foreground">{row.number} · {row.active ? "Active" : "Removed"}</span>
+                      </span>
+                      <Button variant="outline" size="sm" disabled={busy || !row.active} onClick={() => void request("PATCH", { id: row._id, active: false })}>Remove</Button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setSelectedStaff(row)} className="flex w-full items-center gap-3 text-left">
+                      <span className="flex size-10 items-center justify-center rounded-full bg-ros-accent/10 text-sm font-bold text-ros-accent">{row.name.trim()[0]?.toUpperCase() || "W"}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold">{row.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{row.phone || "No phone"}</span>
+                      </span>
+                      <Badge variant="secondary" className="capitalize">{row.status === "invited" ? "Active" : row.status}</Badge>
+                    </button>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+      {selectedStaff && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-3" onClick={() => setSelectedStaff(null)}>
+          <Card role="dialog" aria-modal="true" aria-labelledby="waiter-profile-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-md space-y-4 p-5 shadow-xl">
+            <CardHeader className="p-0">
+              <div className="flex items-start justify-between">
+                <div>
+                  <CardTitle id="waiter-profile-title" className="text-lg font-extrabold">{selectedStaff.name}</CardTitle>
+                  <p className="text-sm text-muted-foreground">{selectedStaff.phone || "No phone number"}</p>
+                </div>
+                <Button type="button" variant="ghost" size="icon-sm" onClick={() => setSelectedStaff(null)} aria-label="Close profile"><X className="size-4" /></Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3 p-0">
+              <div className="space-y-2 rounded-xl bg-muted/60 p-3 text-sm">
+                <p>Date added: {formatDate(selectedStaff.createdAt)}</p>
+                <p>Status: <span className="capitalize">{selectedStaff.status === "invited" ? "Active" : selectedStaff.status}</span></p>
+                <p>Last login: {selectedStaff.lastLogin ? formatDate(selectedStaff.lastLogin) : "Never"}</p>
+                <p>Orders confirmed today: {selectedStaff.confirmedToday ?? 0}</p>
+                <p>Onboarding code: <span className="capitalize">{selectedStaff.codeStatus || "Unused"}</span>{selectedStaff.codeExpiresAt && <span> · Expires {formatDate(selectedStaff.codeExpiresAt)}</span>}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {selectedStaff.status === "disabled" ? (
+                  <Button disabled={busy} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "enable" }, selectedStaff)} variant="outline">Enable</Button>
+                ) : (
+                  <Button disabled={busy || selectedStaff.status === "removed"} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "disable" }, selectedStaff)} variant="outline" className="disabled:opacity-40">Disable</Button>
+                )}
+                <Button disabled={busy || selectedStaff.status === "removed"} onClick={() => { if (window.confirm("Are you sure?")) void request("PATCH", { id: selectedStaff._id, action: "remove" }, selectedStaff); }} variant="outline" className="text-destructive">Remove</Button>
+                <Button disabled={busy || selectedStaff.status === "removed"} onClick={() => void request("PATCH", { id: selectedStaff._id, action: "reset" }, selectedStaff)} variant="outline" className="col-span-2">Reset code</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
 }
 
-function Field({ label, value, onChange, placeholder, required = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; required?: boolean }) { return <label className="block space-y-1 text-sm font-medium">{label}<input required={required} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="input w-full bg-background font-normal" /></label>; }
+function Field({ label, value, onChange, placeholder, required = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; required?: boolean }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <Input required={required} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+    </div>
+  );
+}
+
 function formatDate(value?: string | null) { if (!value) return "Not available"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeStyle: "short" }).format(date); }

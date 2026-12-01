@@ -12,7 +12,7 @@ import type { MenuItem } from "@/lib/types";
 import { MenuImage } from "@/components/customer/menu-image";
 import { RESTAURANT_BRAND } from "@/lib/restaurant-config";
 
-export function CustomerHeader({ table, waiter, manager }: { table: { _id: string; number: string } | null; waiter?: { name: string; email: string }; manager?: { name: string } }) {
+export function CustomerHeader({ table, waiter, manager, wide = false }: { table: { _id: string; number: string } | null; waiter?: { name: string; email: string }; manager?: { name: string }; wide?: boolean }) {
   const { toast } = useToast();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -65,7 +65,7 @@ export function CustomerHeader({ table, waiter, manager }: { table: { _id: strin
   return (
     <>
       <header className="bg-gradient-cream sticky top-0 z-30 border-b border-border/60 backdrop-blur">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-3">
+        <div className={`mx-auto flex items-center justify-between gap-2 px-4 py-3 ${wide ? "max-w-7xl" : "max-w-md"}`}>
           <Link href={table ? `/table/${table.number || table._id}` : "/"} className="flex min-w-0 items-center gap-2">
             <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
               <Image
@@ -123,7 +123,7 @@ export function CustomerHeader({ table, waiter, manager }: { table: { _id: strin
 
       {searchOpen && (
         <div className="fixed inset-0 z-50 bg-black/40" onClick={() => setSearchOpen(false)}>
-          <div className="mx-auto mt-16 max-w-md rounded-b-2xl bg-background p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className={`mx-auto mt-16 rounded-b-2xl bg-background p-4 shadow-xl ${wide ? "max-w-7xl" : "max-w-md"}`} onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center gap-2">
               <Search className="size-4 text-muted-foreground" />
               <input
