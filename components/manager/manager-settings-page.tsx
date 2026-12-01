@@ -10,7 +10,15 @@ import { playManagerOrderSound } from "@/lib/manager-order-sound";
 type Settings = { restaurant: { name: string; address: string; phone: string; logo: string }; wifi: { visible: boolean; ssid: string; password: string }; printing: { paperSize: string; includeRestaurantName: boolean }; notifications: { orderSound: boolean } };
 const initial: Settings = { restaurant: { name: RESTAURANT_BRAND.name, address: "", phone: "", logo: RESTAURANT_BRAND.logo }, wifi: { visible: true, ssid: "", password: "" }, printing: { paperSize: "A4", includeRestaurantName: true }, notifications: { orderSound: true } };
 
-export function ManagerSettingsPage() {
+export function ManagerSettingsPage({
+  backHref = "/manager/manage",
+  backLabel = "Manage",
+  eyebrow = "Manager",
+}: {
+  backHref?: string;
+  backLabel?: string;
+  eyebrow?: string;
+}) {
   const [value, setValue] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -27,8 +35,8 @@ export function ManagerSettingsPage() {
   }
   const update = <K extends keyof Settings>(key: K, part: Partial<Settings[K]>) => setValue((old) => ({ ...old, [key]: { ...old[key], ...part } }));
   return <div className="space-y-4 px-4 pt-4 pb-4">
-    <Link href="/manager/manage" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> Manage</Link>
-    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Manager</p><h1 className="mt-1 text-xl font-extrabold">Settings</h1><p className="mt-1 text-sm text-muted-foreground">Restaurant, Wi-Fi, printing and account.</p></header>
+    <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
+    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p><h1 className="mt-1 text-xl font-extrabold">Settings</h1><p className="mt-1 text-sm text-muted-foreground">Restaurant, Wi-Fi, printing and account.</p></header>
     {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}{message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{message}</p>}
     <section className="card card-border space-y-3 rounded-2xl border bg-card p-4"><h2 className="font-bold">Restaurant information</h2><Field label="Restaurant name" value={value.restaurant.name} onChange={(name) => update("restaurant", { name })} required /><Field label="Address" value={value.restaurant.address} onChange={(address) => update("restaurant", { address })} /><Field label="Phone" value={value.restaurant.phone} onChange={(phone) => update("restaurant", { phone })} /><Field label="Logo path (local /assets/...)" value={value.restaurant.logo} onChange={(logo) => update("restaurant", { logo })} required /></section>
     <section className="card card-border space-y-3 rounded-2xl border bg-card p-4"><h2 className="font-bold">Guest Wi-Fi</h2><Field label="Network name" value={value.wifi.ssid} onChange={(ssid) => update("wifi", { ssid })} required /><label className="block space-y-1 text-sm font-medium">Password<div className="flex gap-2"><input type={showPassword ? "text" : "password"} value={value.wifi.password} onChange={(e) => update("wifi", { password: e.target.value })} maxLength={150} className="input min-w-0 flex-1 bg-background" /><button type="button" onClick={() => setShowPassword((x) => !x)} aria-label={showPassword ? "Hide password" : "Show password"} className="btn btn-square btn-outline rounded-xl"><>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</></button></div></label><Toggle label="Show Wi-Fi details to customers" checked={value.wifi.visible} onChange={(visible) => update("wifi", { visible })} /></section>

@@ -7,7 +7,10 @@ export const isLocalWaiterDevelopment = process.env.NODE_ENV === "development";
 export async function isWaiterRequest() {
   if (isLocalWaiterDevelopment) return true;
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user || (session.user as typeof session.user & { role?: string }).role !== "waiter") return false;
+  const role = session?.user && (session.user as typeof session.user & { role?: string }).role;
+  // Admins inherit every waiter capability without needing a staff profile.
+  if (role === "admin") return true;
+  if (!session?.user || role !== "waiter") return false;
   return isActiveWaiterUser(session.user.id);
 }
 

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-/** Hero banner: full-width artwork with the offer copy on the LEFT. */
 export function HeroOfferBanner({ tableId, href: explicitHref }: { tableId?: string; href?: string }) {
   const href = explicitHref ?? (tableId ? `/table/${tableId}/menu` : "/");
 
@@ -11,7 +10,6 @@ export function HeroOfferBanner({ tableId, href: explicitHref }: { tableId?: str
         href={href}
         className="group relative block overflow-hidden rounded-[28px] shadow-[0_18px_45px_rgba(0,0,0,0.22)] ring-1 ring-black/5"
       >
-        {/* full-width artwork */}
         <div className="relative aspect-[1670/941] w-full overflow-hidden bg-[#1f1410]">
           <Image
             src="/assets/banner.png"
@@ -23,19 +21,16 @@ export function HeroOfferBanner({ tableId, href: explicitHref }: { tableId?: str
           />
         </div>
 
-        {/* left-side scrim so the copy always reads */}
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-transparent"
           aria-hidden
         />
 
-        {/* light sweep */}
         <span
           className="ros-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
           aria-hidden
         />
 
-        {/* copy — left aligned */}
         <div className="absolute inset-0 flex flex-col justify-center gap-1.5 px-5 sm:px-6">
           <span className="w-fit rounded-full border border-white/40 bg-white/20 px-3 py-1 text-[9px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-md">
             Special Offer

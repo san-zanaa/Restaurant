@@ -5,7 +5,6 @@ import { ArrowUpRight } from "lucide-react";
 import { MenuImage } from "@/components/customer/menu-image";
 import type { Category, MenuItem } from "@/lib/types";
 
-/** Glass tint per category (cycled) + a solid chip colour for the arrow. */
 const PALETTE = [
   { wash: "from-[#E9772C]/65 to-[#E9772C]/10", accent: "#E9772C", ink: "text-[#7a3a0c] dark:text-white" },
   { wash: "from-[#5B7A3B]/65 to-[#5B7A3B]/10", accent: "#5B7A3B", ink: "text-[#33481f] dark:text-white" },
@@ -30,7 +29,6 @@ export function CategoryGrid({
 
   return (
     <section className="relative mt-7 px-4">
-      {/* ambient colour blobs so the glass has something to refract */}
       <div className="pointer-events-none absolute inset-x-0 -top-8 h-56 overflow-hidden" aria-hidden>
         <div className="absolute -left-10 top-0 size-40 rounded-full bg-[#E9772C]/30 blur-3xl" />
         <div className="absolute right-0 top-16 size-44 rounded-full bg-[#5B7A3B]/30 blur-3xl" />
@@ -55,10 +53,8 @@ export function CategoryGrid({
               style={{ animationDelay: `${Math.min(idx, 8) * 70}ms` }}
               className="ros-rise group flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/50 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_44px_rgba(0,0,0,0.16)] active:scale-[0.98] dark:border-white/10 dark:bg-white/10"
             >
-              {/* photo */}
               <div className="relative aspect-[5/4] w-full overflow-hidden bg-muted sm:aspect-[4/3]">
                 <MenuImage src={cover ?? ""} alt={cat.name} sizes="(max-width: 640px) 46vw, 160px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
-                {/* colour wash over the photo */}
                 <div
                   className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${palette.wash} mix-blend-multiply opacity-70 dark:opacity-60`}
                   aria-hidden
@@ -69,7 +65,6 @@ export function CategoryGrid({
                 />
               </div>
 
-              {/* text + arrow */}
               <div className="flex items-center gap-2 p-3">
                 <div className="min-w-0 flex-1">
                   <h3 className={`line-clamp-2 text-[13px] leading-tight font-bold ${palette.ink}`}>

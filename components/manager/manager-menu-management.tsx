@@ -10,7 +10,15 @@ type MenuChange = { _id: string; action: "create" | "update" | "delete"; status:
 type DishForm = Omit<Dish, "_id" | "isAvailable" | "displayImage">;
 const emptyForm: DishForm = { name: "", price: 0, categoryName: "", description: "", image: "" };
 
-export function ManagerMenuManagement() {
+export function ManagerMenuManagement({
+  backHref = "/manager/manage",
+  backLabel = "Management",
+  eyebrow = "Manager",
+}: {
+  backHref?: string;
+  backLabel?: string;
+  eyebrow?: string;
+}) {
   const [items, setItems] = useState<Dish[]>([]);
   const [changes, setChanges] = useState<MenuChange[]>([]);
   const [form, setForm] = useState<DishForm>(emptyForm);
@@ -95,8 +103,8 @@ export function ManagerMenuManagement() {
   }
 
   return <div className="space-y-4 px-4 pt-4 pb-4">
-    <Link href="/manager/manage" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> Management</Link>
-    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Manager</p><h1 className="mt-1 text-xl font-extrabold">Menu</h1><p className="mt-1 text-sm text-muted-foreground">Add, edit, or remove dishes and set availability.</p></header>
+    <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
+    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p><h1 className="mt-1 text-xl font-extrabold">Menu</h1><p className="mt-1 text-sm text-muted-foreground">Add, edit, or remove dishes and set availability.</p></header>
     {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
     <button type="button" onClick={openAdd} className="flex w-full items-center justify-center gap-2 rounded-xl bg-ros-accent px-4 py-3 text-sm font-bold text-white"><Plus className="size-4" /> Add dish</button>

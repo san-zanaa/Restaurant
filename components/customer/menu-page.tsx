@@ -33,7 +33,6 @@ function MenuContent() {
       })
       .catch(() => setError("Failed to load menu"))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -6,7 +6,8 @@ export const isLocalManagerDevelopment = process.env.NODE_ENV === "development";
 export async function isManagerRequest() {
   if (isLocalManagerDevelopment) return true;
   const session = await auth.api.getSession({ headers: await headers() });
-  return Boolean(session?.user && (session.user as typeof session.user & { role?: string }).role === "manager");
+  const role = session?.user && (session.user as typeof session.user & { role?: string }).role;
+  return role === "manager" || role === "admin";
 }
 
 export async function requireManager() {

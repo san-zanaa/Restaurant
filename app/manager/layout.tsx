@@ -8,7 +8,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
   if (isLocalManagerDevelopment) return <ManagerShell>{children}</ManagerShell>;
   const session = await auth.api.getSession({ headers: await headers() });
   const role = session?.user && (session.user as typeof session.user & { role?: string }).role;
-  if (role !== "manager") {
+  if (role !== "manager" && role !== "admin") {
     return <main className="flex min-h-svh items-center justify-center bg-gradient-cream p-6">
       <section className="max-w-md rounded-3xl border bg-card p-8 text-center shadow-sm">
         <Image src="/assets/Chef Hat Cutlery Emblem.png" alt="Restaurant logo" width={72} height={48} className="mx-auto h-12 w-auto object-contain" />

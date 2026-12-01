@@ -7,7 +7,17 @@ import Link from "next/link";
 type Section = "tables" | "staff";
 type Row = { _id: string; number?: string; name: string; phone?: string; active?: boolean; status?: string; createdAt?: string; lastLogin?: string | null; confirmedToday?: number; codeStatus?: string; codeExpiresAt?: string | null };
 
-export function ManagerManagementPage({ section }: { section: Section }) {
+export function ManagerManagementPage({
+  section,
+  backHref = "/manager/manage",
+  backLabel = "Management",
+  eyebrow = "Manager",
+}: {
+  section: Section;
+  backHref?: string;
+  backLabel?: string;
+  eyebrow?: string;
+}) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -54,8 +64,8 @@ export function ManagerManagementPage({ section }: { section: Section }) {
 
   const Icon = config.icon;
   return <div className="space-y-4 px-4 pt-4 pb-4">
-    <Link href="/manager/manage" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> Management</Link>
-    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Manager</p><h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Waiters" : config.heading}</h1><p className="mt-1 text-sm text-muted-foreground">{config.description}</p></header>
+    <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
+    <header><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p><h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Waiters" : config.heading}</h1><p className="mt-1 text-sm text-muted-foreground">{config.description}</p></header>
     {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="break-all rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
     {section === "tables" && <button type="button" onClick={() => setAddOpen((open) => !open)} className="btn flex w-full items-center justify-center gap-2 rounded-xl border-ros-accent bg-ros-accent px-4 py-3 text-sm font-bold text-white hover:brightness-105"><Plus className="size-4" /> Add table</button>}
