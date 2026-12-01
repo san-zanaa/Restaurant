@@ -19,8 +19,15 @@ function MenuContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [active, setActive] = useState("All");
+  const active = categories.find((category) => category.slug === paramCategory)?.slug ?? "All";
   const tableId = table ? table.number || table._id : undefined;
+
+  function selectCategory(slug: string) {
+    const url = new URL(window.location.href);
+    if (slug === "All") url.searchParams.delete("category");
+    else url.searchParams.set("category", slug);
+    window.history.replaceState(null, "", url);
+  }
 
   useEffect(() => {
     fetch("/api/menu")
@@ -28,8 +35,6 @@ function MenuContent() {
       .then((d) => {
         setItems(d.items || []);
         setCategories(d.categories || []);
-        const valid = (d.categories || []).some((c: Category) => c.slug === paramCategory);
-        if (paramCategory && valid) setActive(paramCategory);
       })
       .catch(() => setError("Failed to load menu"))
       .finally(() => setLoading(false));
@@ -58,7 +63,7 @@ function MenuContent() {
     <div className="pb-4">
       <HeroOfferBanner tableId={tableId} href={pathname?.startsWith("/waiter") ? "/waiter" : pathname?.startsWith("/manager") ? "/manager/menu" : undefined} />
       <WifiInformation />
-      <CategoryShortcuts categories={categories} active={active} onChange={setActive} />
+      <CategoryShortcuts categories={categories} active={active} onChange={selectCategory} />
       {loading && (
         <div className="flex flex-col items-center gap-3 px-4 py-14 text-sm text-muted-foreground">
           <Utensils className="size-6 animate-pulse text-ros-accent" />

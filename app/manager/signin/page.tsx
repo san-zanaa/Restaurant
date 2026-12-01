@@ -57,8 +57,8 @@ export default function ManagerSignInPage() {
         <Card className="border-border/70 shadow-xl">
           <CardHeader className="space-y-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-2xl border border-border/60 bg-background">
-                <Image src="/assets/Chef Hat Cutlery Emblem.png" alt="Restaurant logo" width={56} height={28} className="h-7 w-auto" />
+              <span className="relative size-11 shrink-0 rounded-2xl border border-border/60 bg-background">
+                <Image src="/assets/Chef Hat Cutlery Emblem.png" alt="Restaurant logo" fill sizes="44px" className="object-contain p-2" />
               </span>
               <div className="min-w-0">
                 <CardTitle className="text-xl">Manager console</CardTitle>

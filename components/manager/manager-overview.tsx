@@ -9,13 +9,10 @@ import {
   RefreshCw,
   ShoppingBag,
   Table2,
-  Users,
-  ChefHat,
-  Settings,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 import { getRestaurantDateString } from "@/lib/restaurant-time";
@@ -99,14 +96,6 @@ export function ManagerOverview() {
     { label: "Ready to serve", value: String(counts.ready), hint: "Waiting for pickup", icon: Table2, href: "/manager/orders" },
   ];
 
-  const quickLinks = [
-    { label: "Open orders board", href: "/manager/orders", icon: ShoppingBag },
-    { label: "Manage tables", href: "/manager/manage/tables", icon: Table2 },
-    { label: "Manage waiters", href: "/manager/manage/staff", icon: Users },
-    { label: "Edit menu", href: "/manager/manage/menu", icon: ChefHat },
-    { label: "Settings", href: "/manager/settings", icon: Settings },
-  ];
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-ros-accent/10 via-transparent to-transparent p-4 md:p-5">
@@ -178,33 +167,14 @@ export function ManagerOverview() {
             })}
           </CardContent>
         </Card>
-
-        <Card className="border-border/70 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-bold">Quick actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {quickLinks.map((item) => (
-              <Link key={item.href} href={item.href} className="group flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background p-3 text-sm font-medium transition hover:border-ros-accent/50 hover:bg-ros-accent/5">
-                <span className="flex items-center gap-2.5">
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-ros-accent/10 text-ros-accent">
-                    <item.icon className="size-4" />
-                  </span>
-                  {item.label}
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-ros-accent" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
       </section>
 
       <Card className="border-border/70 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base font-bold">Recent orders</CardTitle>
-          <Button variant="outline" size="sm" render={<Link href="/manager/orders" />}>
-            Open orders <ArrowRight />
-          </Button>
+          <Link href="/manager/orders" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Order Board <ArrowRight />
+          </Link>
         </CardHeader>
         <CardContent>
           {recent.length === 0 ? (

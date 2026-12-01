@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
+import { isManagerRequest } from "@/lib/manager-auth";
 import { requireWaiter } from "@/lib/waiter-auth";
 import { auth } from "@/lib/auth";
 
 export async function POST(req: Request) {
-  const denied = await requireWaiter();
+  const denied = await isManagerRequest() ? null : await requireWaiter();
   if (denied) return denied;
   try {
     const body = await req.json() as { tableId?: unknown; code?: unknown };

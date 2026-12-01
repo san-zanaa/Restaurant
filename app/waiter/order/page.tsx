@@ -1,4 +1,4 @@
-import OrderPage from "@/app/table/[tableId]/order/page";
+import OrderPage from "@/components/customer/order-page";
 
 export default function WaiterOrderPage() {
   return <OrderPage requireTableSelection />;

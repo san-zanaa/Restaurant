@@ -1,3 +1,5 @@
+import { auth } from "@/lib/auth";
+import { createOrder } from "@/lib/create-order";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
@@ -11,6 +13,17 @@ export async function GET(request: Request) {
   const denied = await requireManager();
   if (denied) return denied;
   try {
+    if (new URL(request.url).searchParams.get("scope") === "mine") {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session?.user.id) return NextResponse.json({ error: "Sign in to see your orders." }, { status: 401 });
+      const db = await getDb();
+      // Orders created by staff have no customer code. Confirming a customer order retains its code.
+      const orders = await db.collection("orders").find(
+        { confirmedBy: session.user.id, confirmationCode: { $exists: false } },
+        { projection: { tableNumber: 1, "items.name": 1, "items.quantity": 1, total: 1, createdAt: 1, status: 1 } },
+      ).sort({ createdAt: -1 }).toArray();
+      return NextResponse.json({ orders }, { headers: { "Cache-Control": "no-store" } });
+    }
     const requestedDate = new URL(request.url).searchParams.get("date") ?? getRestaurantDateString();
     const bounds = getRestaurantDateBounds(requestedDate);
     if (!bounds) return NextResponse.json({ error: "Invalid date. Use YYYY-MM-DD." }, { status: 400 });
@@ -65,4 +78,13 @@ export async function GET(request: Request) {
   } catch {
     return NextResponse.json({ error: "Could not load manager orders" }, { status: 500 });
   }
+}
+
+export async function POST(request: Request) {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const session = await auth.api.getSession({ headers: request.headers });
+  const confirmedBy = session?.user.id;
+  if (!confirmedBy) return NextResponse.json({ error: "Manager access required" }, { status: 401 });
+  return createOrder(request, confirmedBy);
 }
