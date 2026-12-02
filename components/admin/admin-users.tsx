@@ -19,6 +19,10 @@ type AdminUser = {
   activeSessions: number;
 };
 
+function roleLabel(role: string) {
+  return role === "waiter" ? "Staff" : role;
+}
+
 const roleStyles: Record<string, string> = {
   admin: "bg-ros-accent/15 text-ros-accent",
   manager: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-200",
@@ -59,7 +63,7 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return users;
-    return users.filter((user) => user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query) || user.role.includes(query));
+    return users.filter((user) => user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query) || roleLabel(user.role).toLowerCase().includes(query));
   }, [users, search]);
 
   async function patch(body: Record<string, unknown>, id: string) {
@@ -98,7 +102,7 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create the account");
-      setNotice(`Account ${data.email} created as ${data.role}.`);
+      setNotice(`Account ${data.email} created as ${roleLabel(data.role)}.`);
       setForm({ name: "", email: "", password: "", role: "customer" });
       setCreating(false);
       await load();
@@ -116,7 +120,7 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
           <p className="text-xs font-bold tracking-[0.16em] text-ros-accent uppercase">Administration</p>
           <h2 className="mt-1 text-lg font-extrabold tracking-tight md:text-xl">Users & roles</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Accounts hold a single role: admin passes every guard, manager runs operations, owner reviews menu changes, waiter serves tables.
+            Accounts hold a single role: admin passes every guard, manager runs operations, owner reviews menu changes, staff serve tables.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -163,7 +167,7 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
                   onChange={(event) => setForm({ ...form, role: event.target.value as UserRole })}
                   className="select w-full bg-background"
                 >
-                  {USER_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+                  {USER_ROLES.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}
                 </select>
               </div>
               <div className="md:col-span-2 xl:col-span-4">
@@ -210,7 +214,7 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
                           <p className="text-xs text-muted-foreground">{user.email}</p>
                         </td>
                         <td className="py-3 pr-4">
-                          <Badge variant="secondary" className={`capitalize ${roleStyles[user.role] ?? ""}`}>{user.role}</Badge>
+                          <Badge variant="secondary" className={`capitalize ${roleStyles[user.role] ?? ""}`}>{roleLabel(user.role)}</Badge>
                         </td>
                         <td className="py-3 pr-4 tabular-nums text-muted-foreground">{user.activeSessions}</td>
                         <td className="py-3 pr-4 text-muted-foreground">
@@ -225,14 +229,14 @@ export function AdminUsers({ currentUserId }: { currentUserId?: string }) {
                               const next = event.target.value as UserRole;
                               if (next === user.role) return;
                               const confirmed = window.confirm(
-                                `Change ${user.name || user.email} from "${user.role}" to "${next}"?\n\nTheir sessions will be signed out immediately.`,
+                                `Change ${user.name || user.email} from "${roleLabel(user.role)}" to "${roleLabel(next)}"?\n\nTheir sessions will be signed out immediately.`,
                               );
                               if (confirmed) void patch({ id: user._id, role: next }, user._id);
                               else event.target.value = user.role;
                             }}
                             className="select select-sm w-36 bg-background disabled:opacity-50"
                           >
-                            {USER_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+                            {USER_ROLES.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}
                           </select>
                           {isSelf && <p className="mt-1 text-[11px] text-muted-foreground">your account</p>}
                         </td>

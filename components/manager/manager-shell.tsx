@@ -67,7 +67,7 @@ const groups: { label: string; items: { href: string; label: string; icon: typeo
     items: [
       { href: "/manager/manage", label: "Management", icon: BriefcaseBusiness },
       { href: "/manager/manage/tables", label: "Tables", icon: Table2 },
-      { href: "/manager/manage/staff", label: "Waiters", icon: Users },
+      { href: "/manager/manage/staff", label: "Staff", icon: Users },
       { href: "/manager/manage/menu", label: "Menu edits", icon: ChefHat },
       { href: "/manager/settings", label: "Settings", icon: Settings },
     ],
@@ -138,7 +138,7 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
     setSigningOut(true);
     try {
       await authClient.signOut();
-      router.replace("/manager");
+      router.replace("/signin?choice=staff");
       router.refresh();
     } finally {
       setSigningOut(false);

@@ -62,7 +62,7 @@ export default function WaiterTasksPage() {
 
   return <div className="space-y-6 pb-4">
     <div className="flex items-center justify-between gap-3">
-      <div><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Waiter workspace</p><h1 className="text-2xl font-extrabold">Tasks</h1></div>
+      <div><p className="text-xs font-bold tracking-widest text-ros-accent uppercase">Staff workspace</p><h1 className="text-2xl font-extrabold">Tasks</h1></div>
       <button onClick={() => void refresh()} className="flex size-10 items-center justify-center rounded-full border bg-card" aria-label="Refresh tasks"><RefreshCw className="size-4" /></button>
     </div>
 

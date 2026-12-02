@@ -7,8 +7,11 @@ import { useCart } from "@/components/customer/cart-context";
 import { QuantityControl } from "@/components/customer/quantity-control";
 import { ItemNoteEditor } from "@/components/customer/item-note-editor";
 import { formatPrice } from "@/lib/format";
+import { dishPrice } from "@/lib/dish-price";
+import { DishPrice } from "@/components/customer/dish-price";
+import type { CartEntry } from "@/lib/types";
 
-export function CartItem({ entry }: { entry: { menuItem: { _id: string; name: string; price: number; image: string }; quantity: number; note: string } }) {
+export function CartItem({ entry }: { entry: CartEntry }) {
   const { setQuantity, setNote } = useCart();
   const [noteOpen, setNoteOpen] = useState(false);
   const item = entry.menuItem;
@@ -21,11 +24,11 @@ export function CartItem({ entry }: { entry: { menuItem: { _id: string; name: st
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
             <h3 className="text-sm font-semibold">{item.name}</h3>
-            <p className="text-xs text-muted-foreground">{formatPrice(item.price)} each</p>
+            <p className="text-xs text-muted-foreground"><DishPrice dish={item} /> each</p>
             {entry.note && <p className="mt-1 line-clamp-2 text-xs italic text-muted-foreground">Note: {entry.note}</p>}
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-sm font-bold">{formatPrice(item.price * entry.quantity)}</span>
+            <span className="text-sm font-bold">{formatPrice(dishPrice(item) * entry.quantity)}</span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setNoteOpen(true)}

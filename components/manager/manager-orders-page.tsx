@@ -178,7 +178,7 @@ export function ManagerOrdersPage() {
       <div>
         <p className="text-xs font-bold tracking-[0.16em] text-ros-accent uppercase">Restaurant operations</p>
         <h1 className="mt-1 text-xl font-extrabold tracking-tight">Order Board</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Confirmed waiter orders, updated automatically.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Confirmed staff orders, updated automatically.</p>
       </div>
       <div className="manager-screen-only flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card p-2 shadow-sm">
         <CalendarDays className="ml-2 size-4 text-ros-accent" />

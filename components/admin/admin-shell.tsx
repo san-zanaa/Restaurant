@@ -8,7 +8,8 @@ import {
   BadgeCheck,
   ChefHat,
   ExternalLink,
-  LayoutDashboard,
+  House,
+  type LucideIcon,
   LogOut,
   MoreHorizontal,
   Settings,
@@ -43,7 +44,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -54,23 +55,23 @@ import { ToastProvider } from "@/components/customer/toast-provider";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; label: string; title: string; description: string; icon: typeof LayoutDashboard };
+type NavItem = { href: string; label: string; title: string; description: string; icon: LucideIcon };
 
 const groups: { label: string; items: NavItem[] }[] = [
   {
     label: "Insights",
     items: [
-      { href: "/admin", label: "Overview", title: "Dashboard", description: "Live restaurant activity and totals.", icon: LayoutDashboard },
+      { href: "/admin", label: "Overview", title: "Dashboard", description: "Live restaurant activity and totals.", icon: House },
       { href: "/admin/approvals", label: "Approvals", title: "Menu approvals", description: "Review menu changes proposed by managers.", icon: BadgeCheck },
     ],
   },
   {
     label: "Operations",
     items: [
-      { href: "/admin/orders", label: "Orders", title: "Orders", description: "Confirmed waiter orders, updated automatically.", icon: ShoppingBag },
+      { href: "/admin/orders", label: "Orders", title: "Orders", description: "Confirmed staff orders, updated automatically.", icon: ShoppingBag },
       { href: "/admin/menu", label: "Menu", title: "Menu", description: "Add, edit, or remove dishes and set availability.", icon: ChefHat },
       { href: "/admin/tables", label: "Tables", title: "Tables", description: "Add or remove restaurant tables.", icon: Table2 },
-      { href: "/admin/staff", label: "Waiters", title: "Waiters", description: "Manage waiters and onboarding codes.", icon: Users },
+      { href: "/admin/staff", label: "Staff", title: "Staff", description: "Manage staff and onboarding codes.", icon: Users },
     ],
   },
   {
@@ -105,7 +106,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
     setSigningOut(true);
     try {
       await authClient.signOut();
-      router.replace("/admin/signin");
+      router.replace("/signin?choice=admin");
       router.refresh();
     } finally {
       setSigningOut(false);
@@ -212,10 +213,10 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
               <Badge variant="secondary" className="hidden lg:inline-flex">
                 <ShieldCheck /> Full access
               </Badge>
-              <Button variant="outline" size="sm" render={<Link href="/" />}>
+              <Link href="/" aria-label="Customer menu" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <ExternalLink />
                 <span className="hidden sm:inline">Customer menu</span>
-              </Button>
+              </Link>
               <Button variant="ghost" size="icon-sm" onClick={() => void signOut()} disabled={signingOut} title="Sign out" aria-label="Sign out">
                 <LogOut />
               </Button>
@@ -233,7 +234,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
           <nav className="bg-gradient-cream fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
             <div className="mx-auto flex max-w-md items-center justify-around px-1.5 py-2">
               {[
-                { href: "/admin", label: "Home", icon: LayoutDashboard },
+                { href: "/admin", label: "Home", icon: House },
                 { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
                 { href: "/admin/approvals", label: "Approvals", icon: BadgeCheck },
               ].map(({ href, label, icon: Icon }) => {

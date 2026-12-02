@@ -4,7 +4,7 @@ import { Plus, Clock } from "lucide-react";
 import { MenuImage } from "@/components/customer/menu-image";
 import { useCart } from "@/components/customer/cart-context";
 import { QuantityControl } from "@/components/customer/quantity-control";
-import { formatPrice } from "@/lib/format";
+import { DishPrice } from "@/components/customer/dish-price";
 import type { MenuItem } from "@/lib/types";
 
 export function FoodCard({ item }: { item: MenuItem }) {
@@ -38,7 +38,7 @@ export function FoodCard({ item }: { item: MenuItem }) {
 
         <div className="mt-2 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="text-base font-extrabold text-ros-accent">{formatPrice(item.price)}</span>
+            <span className="text-base font-extrabold text-ros-accent"><DishPrice dish={item} /></span>
             {item.preparationTime ? (
               <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
                 <Clock className="size-3" />

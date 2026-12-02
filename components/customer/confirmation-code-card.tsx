@@ -23,7 +23,7 @@ export function ConfirmationCodeCard({ code }: { code: string }) {
       >
         <Copy className="size-4" /> Copy Code
       </button>
-      <p className="mt-3 text-xs text-muted-foreground">Please tell this confirmation code to your waiter.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Please tell this confirmation code to a staff member.</p>
     </div>
   );
 }

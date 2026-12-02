@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { ObjectId, type Collection, type Document } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { requireOwner } from "@/lib/owner-auth";
+import { defaultOffer } from "@/lib/dish-price";
 import { slugifyMenuValue, validateMenuDish } from "@/lib/menu-management";
 
 export async function GET() {
@@ -53,7 +54,7 @@ export async function PATCH(request: Request) {
         id: dishId, slug, name: dish.name, price: dish.price,
         categoryId: categorySlug, categorySlug, categoryName: dish.category,
         description: dish.description, image: dish.image,
-        isAvailable: true, isPopular: false, approvalRequestId: String(id),
+        ...defaultOffer, isAvailable: true, isPopular: false, approvalRequestId: String(id),
         createdAt: reviewedAt, updatedAt: reviewedAt,
       });
     } else if (change.action === "update" || change.action === "delete") {

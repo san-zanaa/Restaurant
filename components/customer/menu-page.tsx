@@ -61,7 +61,7 @@ function MenuContent() {
 
   return (
     <div className="pb-4">
-      <HeroOfferBanner tableId={tableId} href={pathname?.startsWith("/waiter") ? "/waiter" : pathname?.startsWith("/manager") ? "/manager/menu" : undefined} />
+      <HeroOfferBanner items={items} tableId={tableId} href={pathname?.startsWith("/waiter") ? "/waiter" : pathname?.startsWith("/manager") ? "/manager/menu" : undefined} />
       <WifiInformation />
       <CategoryShortcuts categories={categories} active={active} onChange={selectCategory} />
       {loading && (

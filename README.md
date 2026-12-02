@@ -7,7 +7,7 @@ This is a Next.js template with shadcn/ui.
 A large-screen admin dashboard lives at `/admin`, with the navigation sidebar on
 the left (shadcn `sidebar`, collapsible with `Ctrl/Cmd + B`). It covers every
 area of the app: overview, orders, menu management, owner approvals, tables,
-waiters, users & roles, and settings.
+staff, users & roles, and settings.
 
 **1. Create the first admin account** (there is no way to self-register as one):
 
@@ -18,12 +18,12 @@ npm run create-admin -- admin@yourrestaurant.com
 Existing accounts are promoted to `admin`; new accounts are created and
 promoted. A password is generated and printed if you do not pass one.
 
-**2. Sign in** at `/admin/signin`.
+**2. Sign in** at `/signin` and select **Admin**.
 
 Notes:
 
 - The `admin` role passes every guard in the app (`requireManager`,
-  `requireOwner`, `requireWaiter`), so admins can use the manager and waiter
+  `requireOwner`, `requireWaiter`), so admins can use the manager and staff
   areas too.
 - In `next dev` all staff guards are bypassed, so `/admin` opens without a
   sign-in locally — exactly like `/manager` and `/waiter`.

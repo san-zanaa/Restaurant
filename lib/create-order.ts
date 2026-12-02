@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { ensureSeed } from "@/lib/seed";
+import { dishPrice, type DishPrice } from "@/lib/dish-price";
 import { MongoServerError, ObjectId, type Document } from "mongodb";
 
 function genCode() {
@@ -68,7 +69,7 @@ export async function createOrder(req: Request, confirmedBy?: string) {
       }
       const it = raw as { menuItemId?: unknown; quantity?: unknown; note?: unknown };
       const m = menuMap.get(String(it.menuItemId)) as
-        | { _id: unknown; name: string; price: number; isAvailable?: boolean; available?: boolean }
+        | (DishPrice & { _id: unknown; name: string; isAvailable?: boolean; available?: boolean })
         | undefined;
       if (!m || m.isAvailable === false || m.available === false) {
         return NextResponse.json({ error: `Item unavailable: ${it.menuItemId}` }, { status: 400 });
@@ -77,12 +78,13 @@ export async function createOrder(req: Request, confirmedBy?: string) {
       if (!Number.isInteger(qty) || qty <= 0) {
         return NextResponse.json({ error: "Invalid quantity" }, { status: 400 });
       }
-      const lineTotal = Number((m.price * qty).toFixed(2));
+      const price = dishPrice(m);
+      const lineTotal = Number((price * qty).toFixed(2));
       subtotal += lineTotal;
       orderItems.push({
         menuItemId: String(m._id),
         name: m.name,
-        price: m.price,
+        price,
         quantity: qty,
         note: typeof it.note === "string" ? it.note.slice(0, 500) : "",
         lineTotal,

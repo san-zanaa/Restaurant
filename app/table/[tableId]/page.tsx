@@ -39,7 +39,7 @@ export default function CustomerHomePage() {
 
   return (
     <div className="pb-4">
-      <HeroOfferBanner tableId={tableId} />
+      <HeroOfferBanner items={items} tableId={tableId} />
 
       <WifiInformation />
 

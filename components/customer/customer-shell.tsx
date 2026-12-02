@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Menu, Gamepad2, ShoppingBag } from "lucide-react";
+import { Home, LayoutDashboard, Gamepad2, ShoppingBag } from "lucide-react";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { ToastProvider } from "@/components/customer/toast-provider";
 import { CartProvider } from "@/components/customer/cart-context";
@@ -16,12 +16,12 @@ function BottomNav({ tableId }: { tableId?: string }) {
   const tabs = tableId
     ? [
         { href: `/table/${tableId}`, label: "Home", icon: Home, isHome: true },
-        { href: `/table/${tableId}/menu`, label: "Menu", icon: Menu, isHome: false },
+        { href: `/table/${tableId}/menu`, label: "Menu", icon: LayoutDashboard, isHome: false },
         { href: `/table/${tableId}/game`, label: "Game", icon: Gamepad2, isHome: false },
         { href: `/table/${tableId}/order`, label: "Order", icon: ShoppingBag, isHome: false },
       ]
     : [
-        { href: "/", label: "Menu", icon: Menu, isHome: true },
+        { href: "/", label: "Menu", icon: LayoutDashboard, isHome: true },
         { href: "/order", label: "Order", icon: ShoppingBag, isHome: false },
       ];
   return (

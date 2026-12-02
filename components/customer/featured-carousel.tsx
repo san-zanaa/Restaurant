@@ -3,7 +3,7 @@
 import { Plus, Star } from "lucide-react";
 import { MenuImage } from "@/components/customer/menu-image";
 import { useCart } from "@/components/customer/cart-context";
-import { formatPrice } from "@/lib/format";
+import { DishPrice } from "@/components/customer/dish-price";
 import type { MenuItem } from "@/lib/types";
 
 export function FeaturedCarousel({ items }: { items: MenuItem[] }) {
@@ -43,7 +43,7 @@ export function FeaturedCarousel({ items }: { items: MenuItem[] }) {
                   {item.description}
                 </p>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-ros-accent">{formatPrice(item.price)}</span>
+                  <span className="text-sm font-extrabold text-ros-accent"><DishPrice dish={item} /></span>
                   {qty === 0 ? (
                     <button
                       onClick={() => addItem(item)}

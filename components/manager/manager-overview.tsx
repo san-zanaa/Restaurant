@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  ClipboardList,
+  DollarSign,
   Clock3,
   RefreshCw,
   ShoppingBag,
@@ -91,7 +91,7 @@ export function ManagerOverview() {
 
   const stats = [
     { label: "Orders today", value: String(counts.total), hint: `${counts.confirmed} new, ${counts.ready} ready`, icon: ShoppingBag },
-    { label: "Revenue today", value: formatPrice(counts.revenue), hint: `${counts.served} served`, icon: ClipboardList },
+    { label: "Revenue today", value: formatPrice(counts.revenue), hint: `${counts.served} served`, icon: DollarSign },
     { label: "New orders", value: String(counts.confirmed), hint: "Waiting to be prepared", icon: Clock3, href: "/manager/orders" },
     { label: "Ready to serve", value: String(counts.ready), hint: "Waiting for pickup", icon: Table2, href: "/manager/orders" },
   ];

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Home, ShoppingBag, Calculator } from "lucide-react";
+import { ClipboardList, LayoutDashboard, ShoppingBag, Calculator } from "lucide-react";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { CartProvider, useCart } from "@/components/customer/cart-context";
 import { ToastProvider } from "@/components/customer/toast-provider";
@@ -13,7 +13,7 @@ function WaiterNavigation() {
   const pathname = usePathname() ?? "";
   const { totalCount } = useCart();
   const tabs = [
-    { href: "/waiter", label: "Menu", icon: Home },
+    { href: "/waiter", label: "Menu", icon: LayoutDashboard },
     { href: "/waiter/calculator", label: "Calculator", icon: Calculator },
     { href: "/waiter/order", label: "Order", icon: ShoppingBag },
     { href: "/waiter/tasks", label: "Tasks", icon: ClipboardList },

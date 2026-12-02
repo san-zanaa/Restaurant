@@ -7,14 +7,14 @@ import {
   BadgeCheck,
   CircleAlert,
   Clock3,
-  IndianRupee,
+  DollarSign,
   PhoneCall,
   RefreshCw,
   ShoppingBag,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 
@@ -132,10 +132,10 @@ export function AdminOverview() {
   }
 
   const stats = [
-    { label: "Revenue today", value: formatPrice(data?.revenueToday ?? 0), hint: `${data?.confirmedToday ?? 0} confirmed orders`, icon: IndianRupee },
-    { label: "Orders today", value: String(data?.ordersToday.total ?? 0), hint: `${data?.ordersToday.pendingApproval ?? 0} awaiting a waiter code`, icon: ShoppingBag },
+    { label: "Revenue today", value: formatPrice(data?.revenueToday ?? 0), hint: `${data?.confirmedToday ?? 0} confirmed orders`, icon: DollarSign },
+    { label: "Orders today", value: String(data?.ordersToday.total ?? 0), hint: `${data?.ordersToday.pendingApproval ?? 0} awaiting a staff code`, icon: ShoppingBag },
     { label: "Pending approvals", value: String(data?.approvalsPending ?? 0), hint: "Menu changes from managers", icon: BadgeCheck, href: "/admin/approvals" },
-    { label: "Open service calls", value: String(data?.openServiceCalls ?? 0), hint: "Tables calling a waiter", icon: PhoneCall, href: "/admin/staff" },
+    { label: "Open service calls", value: String(data?.openServiceCalls ?? 0), hint: "Tables calling staff", icon: PhoneCall, href: "/admin/staff" },
   ];
 
   const attention = [
@@ -258,7 +258,7 @@ export function AdminOverview() {
             <div className="grid grid-cols-2 gap-2 border-t border-border/70 pt-3 text-sm">
               <MiniStat label="Tables" value={`${data?.tables.active ?? 0}/${data?.tables.total ?? 0}`} />
               <MiniStat label="Menu items" value={String(data?.menu.total ?? 0)} />
-              <MiniStat label="Waiters active" value={String(data?.staff.active ?? 0)} />
+              <MiniStat label="Active staff" value={String(data?.staff.active ?? 0)} />
               <MiniStat label="Accounts" value={String(Object.values(data?.users ?? {}).reduce((sum, count) => sum + count, 0))} />
             </div>
           </CardContent>
@@ -268,9 +268,9 @@ export function AdminOverview() {
       <Card className="border-border/70 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base font-bold">Recent orders</CardTitle>
-          <Button variant="outline" size="sm" render={<Link href="/admin/orders" />}>
+          <Link href="/admin/orders" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Open orders <ArrowRight />
-          </Button>
+          </Link>
         </CardHeader>
         <CardContent>
           {!data?.recentOrders.length ? (

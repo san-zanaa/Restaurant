@@ -8,6 +8,8 @@ export type MenuItem = {
   categorySlug: string;
   description: string;
   price: number;
+  offerActive?: boolean;
+  offerPercent?: number;
   image: string;
   isAvailable: boolean;
   isPopular: boolean;

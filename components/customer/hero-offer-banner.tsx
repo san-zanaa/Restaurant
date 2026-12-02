@@ -1,8 +1,46 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
+import { hasOffer } from "@/lib/dish-price";
+import type { MenuItem } from "@/lib/types";
+import { MenuImage } from "@/components/customer/menu-image";
+import { FoodCard } from "@/components/customer/food-card";
+import { DishPrice } from "@/components/customer/dish-price";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import Link from "next/link";
 
-export function HeroOfferBanner({ tableId, href: explicitHref }: { tableId?: string; href?: string }) {
+export function HeroOfferBanner({ items, tableId, href: explicitHref }: { items: MenuItem[]; tableId?: string; href?: string }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const offers = items.filter(hasOffer);
+  const selected = offers.find(item => item._id === selectedId);
   const href = explicitHref ?? (tableId ? `/table/${tableId}/menu` : "/");
+  if (offers.length) {
+    return (
+      <section aria-label="Dish offers" className="mx-4 mt-4">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[28px]">
+          {offers.map(item => (
+            <button key={item._id} type="button" onClick={() => setSelectedId(item._id)}
+              aria-label={`Open ${item.name}, ${item.offerPercent}% off`}
+              className="relative aspect-[1670/941] w-full shrink-0 snap-center overflow-hidden rounded-[28px] bg-muted text-left">
+              <MenuImage src={item.image} alt="" sizes="(max-width: 768px) 100vw, 448px" />
+              <span className="absolute inset-0 flex flex-col justify-center gap-2 bg-gradient-to-r from-black/85 to-black/30 px-5 text-white">
+                <span className="text-sm font-bold">{item.offerPercent}% off</span>
+                <strong className="text-2xl">{item.name}</strong>
+                <DishPrice dish={item} />
+              </span>
+            </button>
+          ))}
+        </div>
+        <Sheet open={Boolean(selected)} onOpenChange={open => { if (!open) setSelectedId(null); }}>
+          <SheetContent side="bottom" className="p-4">
+            <SheetHeader><SheetTitle>{selected?.name}</SheetTitle></SheetHeader>
+            {selected && <FoodCard item={selected} />}
+          </SheetContent>
+        </Sheet>
+      </section>
+    );
+  }
 
   return (
     <div className="mx-4 mt-4">

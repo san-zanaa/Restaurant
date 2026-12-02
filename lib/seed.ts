@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/mongodb";
+import { defaultOffer } from "@/lib/dish-price";
 import type { MenuItem } from "@/lib/types";
 import { DEFAULT_WIFI_SETTINGS } from "@/lib/restaurant-config";
 
@@ -15,13 +16,28 @@ const sampleMenu: Omit<MenuItem, "_id">[] = [
   { id: "food-008", name: "Crispy Fries", slug: "crispy-fries", categoryId: "cat-006", categoryName: "Sides", categorySlug: "sides", description: "Golden fries with sea salt.", price: 150, image: IMG("photo-1573080496219-bb080dd4f877"), isAvailable: true, isPopular: true, preparationTime: 8 },
 ];
 
+let offerDefaultsReady: Promise<unknown> | undefined;
+
 export async function ensureSeed() {
   const db = await getDb();
 
   const menuCol = db.collection("menuItems");
   if ((await menuCol.countDocuments()) === 0) {
-    await menuCol.insertMany(sampleMenu.map((m) => ({ ...m })));
+    await menuCol.insertMany(sampleMenu.map((m) => ({ ...m, ...defaultOffer })));
   }
+
+  // Fill missing fields on legacy dishes without replacing a saved offer.
+  offerDefaultsReady ??= menuCol.updateMany(
+    { $or: [{ offerActive: { $exists: false } }, { offerPercent: { $exists: false } }] },
+    [{ $set: {
+      offerActive: { $ifNull: ["$offerActive", defaultOffer.offerActive] },
+      offerPercent: { $ifNull: ["$offerPercent", defaultOffer.offerPercent] },
+    } }],
+  ).catch(error => {
+    offerDefaultsReady = undefined;
+    throw error;
+  });
+  await offerDefaultsReady;
 
   const tablesCol = db.collection("tables");
   if ((await tablesCol.countDocuments()) === 0) {

@@ -3,6 +3,8 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { ensureSeed } from "@/lib/seed";
 import { requireManager } from "@/lib/manager-auth";
+import { updateMenuOffer } from "@/lib/update-menu-offer";
+import { defaultOffer } from "@/lib/dish-price";
 import { resolveRole } from "@/lib/role-verification";
 import { resolveMenuImage } from "@/lib/menu-image";
 import { validateMenuDish } from "@/lib/menu-management";
@@ -24,6 +26,8 @@ export async function GET() {
       image: String(item.image ?? ""),
       displayImage: resolveMenuImage(String(item.image ?? "")),
       isAvailable: item.isAvailable !== false,
+      offerActive: item.offerActive === true,
+      offerPercent: item.offerPercent ?? defaultOffer.offerPercent,
     })), changes: changes.map((change) => ({
       _id: String(change._id),
       action: String(change.action ?? "update"),
@@ -55,6 +59,7 @@ export async function PATCH(request: Request) {
   try {
     const body = await request.json() as Record<string, unknown> & { id?: unknown; isAvailable?: unknown };
     if (typeof body.id !== "string" || !ObjectId.isValid(body.id)) return badRequest();
+    if ("offerActive" in body || "offerPercent" in body) return await updateMenuOffer(body);
     const db = await getDb();
     if (typeof body.isAvailable === "boolean" && body.name === undefined) {
       const result = await db.collection("menuItems").updateOne({ _id: new ObjectId(body.id) }, { $set: { isAvailable: body.isAvailable, updatedAt: new Date().toISOString() } });

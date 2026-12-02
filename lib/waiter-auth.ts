@@ -28,7 +28,7 @@ export async function isActiveWaiterUser(userId: string) {
 
 export async function requireWaiter() {
   if (!(await isWaiterRequest())) {
-    return Response.json({ error: "Waiter access required" }, { status: 401 });
+    return Response.json({ error: "Staff access required" }, { status: 401 });
   }
   return null;
 }

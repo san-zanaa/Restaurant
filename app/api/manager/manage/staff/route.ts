@@ -33,7 +33,7 @@ export async function GET() {
         : String(person.inviteCodeStatus ?? "unused"),
       codeExpiresAt: typeof person.codeExpiresAt === "string" ? person.codeExpiresAt : null,
     })) });
-  } catch { return NextResponse.json({ error: "Could not load waiters" }, { status: 500 }); }
+  } catch { return NextResponse.json({ error: "Could not load staff" }, { status: 500 }); }
 }
 
 export async function POST(request: Request) {
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const expiresAt = new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString();
     await (await getDb()).collection("staff").insertOne({ name: body.name.trim(), phone: body.phone.trim(), status: "invited", inviteCodeHash: hashCode(code), inviteCodeStatus: "active", codeIssuedAt: now.toISOString(), codeExpiresAt: expiresAt, createdAt: now.toISOString() });
     return NextResponse.json({ ok: true, code, expiresAt });
-  } catch { return NextResponse.json({ error: "Could not create waiter" }, { status: 500 }); }
+  } catch { return NextResponse.json({ error: "Could not create staff member" }, { status: 500 }); }
 }
 
 export async function PATCH(request: Request) {
@@ -59,16 +59,16 @@ export async function PATCH(request: Request) {
     const db = await getDb();
     const id = new ObjectId(body.id);
     const person = await db.collection("staff").findOne({ _id: id });
-    if (!person) return NextResponse.json({ error: "Waiter not found" }, { status: 404 });
+    if (!person) return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
     if (body.action === "reset") {
-      if (person.status === "removed") return NextResponse.json({ error: "A removed waiter cannot receive a new code." }, { status: 409 });
+      if (person.status === "removed") return NextResponse.json({ error: "A removed staff member cannot receive a new code." }, { status: 409 });
       const code = randomBytes(5).toString("hex").toUpperCase();
       const now = new Date();
       const expiresAt = new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString();
       await db.collection("staff").updateOne({ _id: id }, { $set: { inviteCodeHash: hashCode(code), inviteCodeStatus: "active", codeIssuedAt: now.toISOString(), codeExpiresAt: expiresAt } });
       return NextResponse.json({ ok: true, code, expiresAt });
     }
-    if (body.action === "enable" && person.status === "removed") return NextResponse.json({ error: "A removed waiter cannot be re-enabled." }, { status: 409 });
+    if (body.action === "enable" && person.status === "removed") return NextResponse.json({ error: "A removed staff member cannot be re-enabled." }, { status: 409 });
     const status = body.action === "disable" ? "disabled" : body.action === "enable" ? "active" : "removed";
     const update = body.action === "disable" || body.action === "remove"
       ? { $set: { status, updatedAt: new Date().toISOString(), ...(person.inviteCodeHash ? { inviteCodeStatus: "revoked" } : {}) }, $unset: { inviteCodeHash: "", codeExpiresAt: "" } }
@@ -78,7 +78,7 @@ export async function PATCH(request: Request) {
       await db.collection("session").deleteMany({ userId: person.userId });
     }
     return NextResponse.json({ ok: true });
-  } catch { return NextResponse.json({ error: "Could not update waiter" }, { status: 500 }); }
+  } catch { return NextResponse.json({ error: "Could not update staff member" }, { status: 500 }); }
 }
 
-function badRequest() { return NextResponse.json({ error: "Enter a waiter name and phone number." }, { status: 400 }); }
+function badRequest() { return NextResponse.json({ error: "Enter a staff name and phone number." }, { status: 400 }); }

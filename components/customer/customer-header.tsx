@@ -7,7 +7,8 @@ import { Bell, Search, X } from "lucide-react";
 import { LogOut } from "lucide-react";
 
 import { useToast } from "@/components/customer/toast-provider";
-import { formatPrice } from "@/lib/format";
+import { authClient } from "@/lib/auth-client";
+import { DishPrice } from "@/components/customer/dish-price";
 import type { MenuItem } from "@/lib/types";
 import { MenuImage } from "@/components/customer/menu-image";
 import { RESTAURANT_BRAND } from "@/lib/restaurant-config";
@@ -49,10 +50,10 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tableId: table._id, tableNumber: table.number, type: "waiter" }),
       });
-      if (res.ok) toast("Waiter has been called", "success");
-      else toast("Could not call waiter", "error");
+      if (res.ok) toast("Staff have been called", "success");
+      else toast("Could not call staff", "error");
     } catch {
-      toast("Could not call waiter", "error");
+      toast("Could not call staff", "error");
     } finally {
       setCalling(false);
     }
@@ -92,7 +93,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
               className="flex items-center gap-1.5 rounded-full border border-ros-accent/40 bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:bg-ros-accent/10 disabled:opacity-50"
             >
               <Bell className="size-3.5 text-ros-accent" />
-              Call Waiter
+              Call Staff
             </button>}
             <button
               onClick={() => setSearchOpen(true)}
@@ -104,7 +105,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
             {(waiter || manager) && <button
               onClick={() => setProfileOpen((value) => !value)}
               className="flex size-9 items-center justify-center rounded-full bg-ros-accent text-sm font-bold text-white shadow-sm"
-              aria-label={manager ? "Manager profile" : "Waiter profile"}
+              aria-label={manager ? "Manager profile" : "Staff profile"}
               aria-expanded={profileOpen}
             >
               {((manager?.name || waiter?.name || "").trim()[0] || waiter?.email[0] || "M").toUpperCase()}
@@ -115,8 +116,14 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
 
       {(waiter || manager) && profileOpen && <div className="fixed right-3 top-16 z-50 w-64 rounded-2xl border bg-background p-4 shadow-xl">
         <p className="truncate text-sm font-bold">{manager?.name || waiter?.name || waiter?.email}</p>
-        <p className="text-xs text-muted-foreground">{manager ? "Manager" : "Waiter"}</p>
-        {(manager || waiter) && <button type="button" className="mt-4 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-destructive hover:bg-muted">
+        <p className="text-xs text-muted-foreground">{manager ? "Manager" : "Staff"}</p>
+        {(manager || waiter) && <button type="button" onClick={async () => {
+          try {
+            const result = await authClient.signOut();
+            if (result.error) throw new Error();
+            window.location.replace("/signin?choice=staff");
+          } catch { toast("Could not sign out", "error"); }
+        }} className="mt-4 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-destructive hover:bg-muted">
           <LogOut className="size-4" /> Log out
         </button>}
       </div>}
@@ -148,7 +155,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium">{m.name}</p>
-                      <p className="text-xs text-muted-foreground">{formatPrice(m.price)}</p>
+                      <p className="text-xs text-muted-foreground"><DishPrice dish={m} /></p>
                     </div>
                   </div>
                 ))

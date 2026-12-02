@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const sections = [
   { href: "/manager/manage/tables", label: "Tables", icon: Table2 },
-  { href: "/manager/manage/staff", label: "Waiters", icon: Users },
+  { href: "/manager/manage/staff", label: "Staff", icon: Users },
   { href: "/manager/manage/menu", label: "Menu edits", icon: ChefHat },
   { href: "/manager/settings", label: "Settings", icon: Settings },
 ];

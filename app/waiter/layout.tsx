@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { WaiterLogin } from "@/components/waiter/waiter-login";
+import { redirect } from "next/navigation";
 import { WaiterShell } from "@/components/waiter/waiter-shell";
 import { isActiveWaiterUser, isLocalWaiterDevelopment } from "@/lib/waiter-auth";
 import { resolveRole } from "@/lib/role-verification";
@@ -15,23 +15,23 @@ export default async function WaiterLayout({ children }: { children: React.React
   const devBypass = isLocalWaiterDevelopment && resolution.status === "anonymous";
 
   if (resolution.status === "rejected") {
-    return <WaiterLogin signedIn />;
+    redirect("/signin?choice=staff");
   }
 
   if (resolution.status === "anonymous") {
-    if (devBypass) return <WaiterShell user={{ name: "Local Waiter", email: "local@localhost" }}>{children}</WaiterShell>;
-    return <WaiterLogin />;
+    if (devBypass) return <WaiterShell user={{ name: "Local Staff", email: "local@localhost" }}>{children}</WaiterShell>;
+    redirect("/signin?choice=staff");
   }
 
   if (!isWaiter) {
     // Signed in but not a waiter.
-    return <WaiterLogin signedIn />;
+    redirect("/signin?choice=staff");
   }
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (session?.user && resolution.role === "waiter" && !(await isActiveWaiterUser(session.user.id))) {
-    return <WaiterLogin disabled />;
+    redirect("/signin?choice=staff");
   }
 
-  return <WaiterShell user={{ name: resolution.name || session?.user?.name || "Waiter", email: resolution.email || session?.user?.email || "" }}>{children}</WaiterShell>;
+  return <WaiterShell user={{ name: resolution.name || session?.user?.name || "Staff", email: resolution.email || session?.user?.email || "" }}>{children}</WaiterShell>;
 }

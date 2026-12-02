@@ -34,7 +34,7 @@ export function ManagerManagementPage({
   const [form, setForm] = useState({ name: "", phone: "", number: "" });
   const config = {
     tables: { icon: Utensils, endpoint: "/api/manager/manage/tables", heading: "Tables", description: "Add or remove restaurant tables." },
-    staff: { icon: Users, endpoint: "/api/manager/manage/staff", heading: "Staff", description: "Manage waiters and onboarding codes." },
+    staff: { icon: Users, endpoint: "/api/manager/manage/staff", heading: "Staff", description: "Manage staff and onboarding codes." },
   }[section];
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,19 +74,19 @@ export function ManagerManagementPage({
       <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
       <header>
         <p className="text-xs font-bold tracking-widest text-ros-accent uppercase">{eyebrow}</p>
-        <h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Waiters" : config.heading}</h1>
+        <h1 className="mt-1 text-xl font-extrabold">{section === "staff" ? "Staff" : config.heading}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{config.description}</p>
       </header>
       {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="break-all rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
       <Button type="button" onClick={() => setAddOpen((open) => !open)} className="w-full">
-        <Plus className="size-4" /> {section === "tables" ? "Add table" : "Add waiter"}
+        <Plus className="size-4" /> {section === "tables" ? "Add table" : "Add staff member"}
       </Button>
       {addOpen && (
         <Card className="border-border/70 shadow-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-bold">{section === "tables" ? "Add table" : "Add waiter"}</CardTitle>
+              <CardTitle className="text-base font-bold">{section === "tables" ? "Add table" : "Add staff member"}</CardTitle>
               <Button type="button" variant="ghost" size="icon-sm" onClick={() => setAddOpen(false)} aria-label="Close form"><X className="size-4" /></Button>
             </div>
           </CardHeader>
@@ -99,7 +99,7 @@ export function ManagerManagementPage({
                 </div>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Waiter name" value={form.name} onChange={(name) => setForm({ ...form, name })} required />
+                  <Field label="Staff name" value={form.name} onChange={(name) => setForm({ ...form, name })} required />
                   <Field label="Phone number" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} required />
                 </div>
               )}
@@ -110,7 +110,7 @@ export function ManagerManagementPage({
       )}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold">{section === "tables" ? "All tables" : "Waiters list"}</h2>
+          <h2 className="text-base font-bold">{section === "tables" ? "All tables" : "Staff list"}</h2>
           <Button variant="outline" size="icon-sm" onClick={() => void load()} aria-label="Refresh"><RefreshCw className="size-4" /></Button>
         </div>
         {loading ? (

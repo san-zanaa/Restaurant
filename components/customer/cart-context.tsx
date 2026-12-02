@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { dishPrice } from "@/lib/dish-price";
 import type { CartEntry, MenuItem, Order, TableInfo } from "@/lib/types";
 
 type CartContextValue = {
@@ -69,8 +70,38 @@ export function CartProvider({ table, children }: { table: TableInfo | null; chi
 
   const resetSubmission = () => setSubmissionId(crypto.randomUUID());
 
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (!hasItems) return;
+    const controller = new AbortController();
+    let latest = 0;
+    async function refreshPrices() {
+      if (document.visibilityState !== "visible") return;
+      const version = ++latest;
+      try {
+        const response = await fetch("/api/menu", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) return;
+        const { items: menu }: { items: MenuItem[] } = await response.json();
+        if (controller.signal.aborted || version !== latest) return;
+        const byId = new Map(menu.map(dish => [dish._id, dish]));
+        setItems(entries => entries.map(entry => {
+          const menuItem = byId.get(entry.menuItem._id);
+          return menuItem ? { ...entry, menuItem } : entry;
+        }));
+      } catch { /* Keep the last known prices if the menu is unavailable. */ }
+    }
+    void refreshPrices();
+    const timer = window.setInterval(refreshPrices, 12_000);
+    window.addEventListener("focus", refreshPrices);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshPrices);
+    };
+  }, [hasItems]);
+
   const totalCount = items.reduce((s, e) => s + e.quantity, 0);
-  const subtotal = items.reduce((s, e) => s + e.menuItem.price * e.quantity, 0);
+  const subtotal = items.reduce((s, e) => s + dishPrice(e.menuItem) * e.quantity, 0);
 
   const value = useMemo<CartContextValue>(
     () => ({

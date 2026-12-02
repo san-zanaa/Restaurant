@@ -13,7 +13,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     resolution.role === "admin";
   const devBypass = isLocalAdminDevelopment && resolution.status === "anonymous";
 
-  if (!isAdmin && !devBypass) redirect("/admin/signin");
+  if (!isAdmin && !devBypass) redirect("/signin?choice=admin");
 
   if (resolution.status === "anonymous") {
     return <AdminShell user={{ name: "Local Admin", email: "local-admin@development" }}>{children}</AdminShell>;

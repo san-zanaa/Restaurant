@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Pencil, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { MenuImage } from "@/components/customer/menu-image";
+import { DishPrice } from "@/components/customer/dish-price";
+import { defaultOffer, dishPrice, validOfferPercent } from "@/lib/dish-price";
+import { formatPrice } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-type Dish = { _id: string; name: string; price: number; categoryName: string; description: string; image: string; displayImage: string; isAvailable: boolean };
+type Dish = { _id: string; name: string; price: number; categoryName: string; description: string; image: string; displayImage: string; isAvailable: boolean; offerActive: boolean; offerPercent: number };
 type MenuChange = { _id: string; action: "create" | "update" | "delete"; status: "pending" | "approved" | "rejected" | "processing"; dishName: string; createdAt: string; reviewedAt: string | null; reviewNote: string };
-type DishForm = Omit<Dish, "_id" | "isAvailable" | "displayImage">;
+type DishForm = Pick<Dish, "name" | "price" | "categoryName" | "description" | "image">;
 const emptyForm: DishForm = { name: "", price: 0, categoryName: "", description: "", image: "" };
 
 export function ManagerMenuManagement({
@@ -22,11 +25,13 @@ export function ManagerMenuManagement({
   backLabel = "Management",
   eyebrow = "Manager",
   directDelete = false,
+  offerEndpoint = "/api/manager/manage/menu",
 }: {
   backHref?: string;
   backLabel?: string;
   eyebrow?: string;
   directDelete?: boolean;
+  offerEndpoint?: string;
 }) {
   const [items, setItems] = useState<Dish[]>([]);
   const [changes, setChanges] = useState<MenuChange[]>([]);
@@ -187,7 +192,7 @@ export function ManagerMenuManagement({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <p className="truncate text-sm font-bold">{dish.name}</p>
-                      <p className="shrink-0 text-sm font-bold text-ros-accent">৳{dish.price}</p>
+                      <p className="text-right text-sm font-bold text-ros-accent"><DishPrice dish={dish} /></p>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{dish.description}</p>
                     <div className="mt-2 flex items-center justify-between gap-2 text-xs font-medium">
@@ -197,6 +202,9 @@ export function ManagerMenuManagement({
                         <span aria-hidden="true" className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${dish.isAvailable ? "bg-emerald-600" : "bg-red-600"}`}><span className={`absolute left-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform ${dish.isAvailable ? "translate-x-3" : "translate-x-0"}`} /></span>
                       </button>
                     </div>
+                    <OfferControl dish={dish} endpoint={offerEndpoint} onSaved={(offerActive, offerPercent) => {
+                      setItems(current => current.map(item => item._id === dish._id ? { ...item, offerActive, offerPercent } : item));
+                    }} />
                     <div className="mt-2 flex gap-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => openEdit(dish)}><Pencil className="size-3.5" /> Edit</Button>
                       <Button type="button" variant="outline" size="sm" onClick={() => setDeleteTarget(dish)} className="text-destructive"><Trash2 className="size-3.5" /> {directDelete ? "Delete" : "Request delete"}</Button>
@@ -227,6 +235,60 @@ export function ManagerMenuManagement({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+function OfferControl({ dish, endpoint, onSaved }: {
+  dish: Dish;
+  endpoint: string;
+  onSaved: (active: boolean, percent: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const savedPercent = dish.offerPercent ?? defaultOffer.offerPercent;
+  const percent = Number(draft ?? savedPercent);
+
+  async function save(offerActive: boolean, offerPercent: number) {
+    if (saving || !validOfferPercent(offerPercent)) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: dish._id, offerActive, offerPercent }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error || "Could not save offer.");
+      onSaved(offerActive, offerPercent);
+      setDraft(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save offer.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="mt-2 space-y-2 text-xs">
+      <label className="flex min-h-8 items-center justify-between gap-2 font-medium">
+        Offer
+        <input type="checkbox" role="switch" aria-label={`Offer for ${dish.name}`} className="toggle toggle-sm"
+          checked={dish.offerActive} disabled={saving} onChange={e => void save(e.target.checked, savedPercent)} />
+      </label>
+      {dish.offerActive && (
+        <form className="flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); void save(true, percent); }}>
+          <label className="grid gap-1">
+            Percent off
+            <Input type="number" min={1} max={90} step="any" required className="w-20" disabled={saving}
+              value={draft ?? savedPercent} onChange={e => setDraft(e.target.value)} />
+          </label>
+          <Button size="sm" variant="outline" type="submit" disabled={saving || !validOfferPercent(percent) || percent === savedPercent}>Save</Button>
+          {validOfferPercent(percent) && <span className="w-full">Offer price {formatPrice(dishPrice({ ...dish, offerPercent: percent }))}</span>}
+        </form>
+      )}
+      {error && <p role="alert" className="text-destructive">{error}</p>}
     </div>
   );
 }
