@@ -21,21 +21,26 @@ export function SocialButtons({
   social,
   busy = false,
   onSelect,
+  appearance,
 }: {
   social: Record<SocialProviderId, boolean>;
   busy?: boolean;
+  appearance?: "auth-card";
   onSelect: (provider: SocialProviderId) => void;
 }) {
+  if (appearance === "auth-card" && !SOCIAL_PROVIDERS.some(({ id }) => social[id])) return null;
+
   return (
     <div className="grid gap-3">
       {SOCIAL_PROVIDERS.map(({ id, label, hint }) => {
         const enabled = social[id];
+        if (appearance === "auth-card" && !enabled) return null;
         return (
           <div key={id} className="space-y-1" title={enabled ? undefined : hint}>
             <Button
               type="button"
               variant="outline"
-              className="w-full"
+              className={appearance === "auth-card" ? "h-11 w-full rounded-xl border-white/20 bg-white/5 text-stone-100 hover:bg-white/10 hover:text-white" : "w-full"}
               disabled={!enabled || busy}
               onClick={() => onSelect(id)}
             >

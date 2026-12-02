@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   if (denied) return denied;
   try {
     if (new URL(request.url).searchParams.get("scope") === "mine") {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: request.headers });
       if (!session?.user.id) return NextResponse.json({ error: "Sign in to see your orders." }, { status: 401 });
       const db = await getDb();
       // Orders created by staff have no customer code. Confirming a customer order retains its code.
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const denied = await requireManager();
   if (denied) return denied;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: request.headers });
   const confirmedBy = session?.user.id;
   if (!confirmedBy) return NextResponse.json({ error: "Manager access required" }, { status: 401 });
   return createOrder(request, confirmedBy);

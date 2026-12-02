@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ShieldCheck, Users } from "lucide-react";
+import { Lock, Mail, ShieldCheck, Users } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProviderId } from "@/lib/auth";
 import { SocialButtons } from "@/components/auth/social-sign-in";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AuthCard, AuthField, AuthHeading, authAction, authLink, authTab, authTabs } from "@/components/auth/auth-card";
+import { AuthNavigation } from "@/components/auth/auth-navigation";
 
 export function SignInForm({ choice, social, needsOnboarding = false, authenticated = false, message }: {
   choice?: "admin" | "staff";
@@ -22,8 +21,8 @@ export function SignInForm({ choice, social, needsOnboarding = false, authentica
   // Keeping `choice` in the URL means a social sign-in started from the Staff
   // section lands back on the Staff section (role redirects still win for
   // admin/manager/waiter accounts).
-  const callbackUrl = choice ? `/signin?choice=${choice}` : "/signin";
-  const router = useRouter();
+  const selectedRole = choice ?? "staff";
+  const callbackUrl = "/signin?choice=" + selectedRole;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,7 +50,7 @@ export function SignInForm({ choice, social, needsOnboarding = false, authentica
         password: String(values.get("password")),
       });
       if (result.error) throw new Error(result.error.message || "Could not sign in.");
-      window.location.replace(`/signin?choice=${choice}`);
+      window.location.replace(callbackUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not sign in.");
       setBusy(false);
@@ -79,51 +78,50 @@ export function SignInForm({ choice, social, needsOnboarding = false, authentica
   }
 
   return (
-    <main className="bg-gradient-cream flex min-h-svh items-center justify-center p-4">
-      <section className="w-full max-w-sm space-y-5 rounded-3xl border bg-card p-6 shadow-lg">
-        <h1 className="text-xl font-extrabold">Sign in</h1>
-        <nav aria-label="Sign-in choices" className="grid grid-cols-2 gap-3">
+    <AuthCard>
+      <AuthNavigation creating={false} signInHref={callbackUrl} />
+      <AuthHeading title="Welcome" accent="back" detail="Sign in to your restaurant workspace." />
+
+      <div className="space-y-2">
+        <p id="sign-in-role" className="text-sm font-semibold text-stone-300">Account role</p>
+        <nav aria-labelledby="sign-in-role" className={authTabs}>
           {([["admin", "Admin", ShieldCheck], ["staff", "Staff", Users]] as const).map(([value, label, Icon]) => (
-            <Link key={value} href={`/signin?choice=${value}`} aria-current={choice === value ? "page" : undefined}
-              className={`btn btn-lg h-16 rounded-xl ${choice === value ? "bg-ros-accent text-white" : "bg-background"}`}>
-              <Icon className="size-5" />{label}
+            <Link key={value} href={"/signin?choice=" + value} className={authTab}
+              aria-current={selectedRole === value ? "page" : undefined}>
+              <Icon aria-hidden="true" className="size-4" />{label}
             </Link>
           ))}
         </nav>
-        {message && <div className="space-y-2">
-          <p role="alert" className="text-sm text-destructive">{message}</p>
-          <div className="flex flex-wrap gap-2">
-            {/* Only meaningful when a session exists — an OAuth error can be
-                shown to a visitor who is not signed in at all. */}
-            {authenticated && (
-              <Button variant="outline" disabled={busy} onClick={() => void signOut()}>Sign out</Button>
-            )}
-            {/* The staff choice offers this right below, so only show it when no staff section is visible. */}
-            {needsOnboarding && choice !== "staff" && (
-              <Button variant="outline" disabled={busy} onClick={() => router.push("/staff-onboard")}>Enter an onboarding code</Button>
-            )}
-          </div>
-        </div>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {choice === "staff" && (
-          <nav aria-label="Staff options" className="grid grid-cols-2 gap-3">
-            <Link href="/signin?choice=staff" aria-current="page" className="btn bg-ros-accent text-white">Sign in</Link>
-            <Link href="/staff-onboard" className="btn bg-background">I have an onboarding code</Link>
-          </nav>
-        )}
-        {choice && (
-          <form key={choice} onSubmit={submit} className="space-y-4">
-            <h2 className="font-semibold">{choice === "admin" ? "Admin" : "Staff"} sign in</h2>
-            <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" autoComplete="username" required /></div>
-            <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" autoComplete="current-password" required /></div>
-            <Button type="submit" disabled={busy} className="w-full">{busy ? "Signing in…" : "Sign in"}</Button>
-            {choice === "staff" && <Link href="/staff-onboard" className="block text-center text-sm font-semibold text-ros-accent">Set up your account with an invite code</Link>}
-          </form>
-        )}
-        <div className="divider text-xs text-muted-foreground">or continue with</div>
-        <SocialButtons social={social} busy={busy} onSelect={(provider) => void socialSignIn(provider)} />
-        <Link href="/" className="block text-center text-sm text-muted-foreground">Back to the restaurant menu</Link>
-      </section>
-    </main>
+      </div>
+
+      {message && (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-[#ffb7a8]">{message}</p>
+          {authenticated && (
+            <Button variant="outline" disabled={busy} className="border-white/20 bg-white/5 text-white hover:bg-white/15 hover:text-white" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          )}
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm text-[#ffb7a8]">{error}</p>}
+
+      <SocialButtons social={social} busy={busy} onSelect={(provider) => void socialSignIn(provider)} appearance="auth-card" />
+      {(social.google || social.apple) && (
+        <p className="flex items-center gap-3 text-xs font-semibold text-stone-300 before:h-px before:flex-1 before:bg-white/15 after:h-px after:flex-1 after:bg-white/15">
+          or continue with email
+        </p>
+      )}
+      <form onSubmit={submit} className="space-y-4">
+        <AuthField label="Email address" icon={Mail} name="email" type="email" placeholder="you@example.com" autoComplete="username" required />
+        <AuthField label="Password" icon={Lock} name="password" type="password" autoComplete="current-password" required />
+        <button type="submit" disabled={busy} className={authAction}>{busy ? "Signing in…" : "Sign in"}</button>
+      </form>
+
+      <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-sm">
+        {(selectedRole === "staff" || needsOnboarding) && <Link href="/staff-onboard" className={authLink}>I have an onboarding code</Link>}
+        <Link href="/" className="text-stone-300 hover:text-white hover:underline">Back to the restaurant menu</Link>
+      </div>
+    </AuthCard>
   );
 }

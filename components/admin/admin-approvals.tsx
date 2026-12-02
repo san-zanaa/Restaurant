@@ -5,6 +5,7 @@ import { BadgeCheck, CircleAlert, ChefHat, RefreshCw, ThumbsDown, ThumbsUp, X } 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { Textarea } from "@/components/ui/textarea";
 import { formatPrice } from "@/lib/format";
 
@@ -145,7 +146,7 @@ export function AdminApprovals() {
           <button type="button" onClick={() => setError("")} className="font-bold">Dismiss</button>
         </div>
       )}
-      {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
+      <ActionNotice message={notice} onDismiss={() => setNotice("")} />
 
       {loading && requests.length === 0 ? (
         <div className="grid gap-3 md:grid-cols-2">

@@ -74,6 +74,5 @@ function playNotice() {
     oscillator.stop(context.currentTime + 0.5);
     oscillator.onended = () => void context.close();
   } catch {
-    // Audio is optional and can be blocked by browser settings.
   }
 }

@@ -1,4 +1,3 @@
-/** Every role that can exist on a better-auth user document. */
 export const USER_ROLES = ["customer", "waiter", "manager", "owner", "admin"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];

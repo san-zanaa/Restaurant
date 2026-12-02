@@ -7,7 +7,6 @@ import { useState } from "react";
 import {
   Activity,
   BriefcaseBusiness,
-  Calculator,
   ClipboardList,
   ChefHat,
   ExternalLink,
@@ -48,8 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+
 
 const groups: { label: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
   {
@@ -59,7 +57,6 @@ const groups: { label: string; items: { href: string; label: string; icon: typeo
       { href: "/manager/order", label: "Order", icon: ShoppingBag },
       { href: "/manager/orders", label: "Order Board", icon: ClipboardList },
       { href: "/manager/menu", label: "Menu", icon: LayoutDashboard },
-      { href: "/manager/calculator", label: "Calculator", icon: Calculator },
     ],
   },
   {
@@ -230,22 +227,7 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
             <SidebarInset className="bg-gradient-cream min-w-0">
               <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
                 <SidebarTrigger className="md:hidden" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    <Link href="/manager" className="hover:text-foreground">Manager</Link>
-                    <span aria-hidden="true">/</span>
-                    <span className="truncate text-foreground">{current.label}</span>
-                  </div>
-                  <h1 className="truncate text-base font-extrabold tracking-tight md:text-lg">{current.label}</h1>
-                </div>
-                <Badge variant="secondary" className="hidden lg:inline-flex">Manager access</Badge>
-                <Link href="/" aria-label="Customer menu" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <ExternalLink />
-                  <span className="hidden sm:inline">Customer menu</span>
-                </Link>
-                <Button variant="ghost" size="icon-sm" onClick={() => void signOut()} disabled={signingOut} title="Sign out" aria-label="Sign out">
-                  <LogOut />
-                </Button>
+                <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{current.label}</h1>
               </header>
 
               <div className="manager-print-content mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-4 py-6 md:px-6 lg:px-8">

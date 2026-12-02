@@ -1,21 +1,16 @@
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { resolveRole } from "@/lib/role-verification";
 
-export const isLocalWaiterDevelopment = process.env.NODE_ENV === "development";
+export async function getWaiterAccess() {
+  const resolution = await resolveRole();
+  if (resolution.status === "anonymous" || resolution.status === "rejected") return null;
+  if (resolution.role === "admin") return resolution;
+  if (resolution.role === "waiter" && await isActiveWaiterUser(resolution.userId)) return resolution;
+  return null;
+}
 
 export async function isWaiterRequest() {
-  const resolution = await resolveRole();
-  if (resolution.status === "rejected") return false;
-  if (resolution.status === "anonymous") return isLocalWaiterDevelopment;
-  // Admins inherit waiter capability without needing a staff profile.
-  if (resolution.role === "admin") return true;
-  if (resolution.role !== "waiter") return false;
-  // Verify the staff profile is still active.
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) return isLocalWaiterDevelopment;
-  return isActiveWaiterUser(session.user.id);
+  return Boolean(await getWaiterAccess());
 }
 
 export async function isActiveWaiterUser(userId: string) {

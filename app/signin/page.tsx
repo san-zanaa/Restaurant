@@ -39,7 +39,7 @@ export default async function SignInPage({ searchParams }: {
     if (resolution.role === "admin") redirect("/admin");
     if (resolution.role === "manager") redirect("/manager");
 
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: await headers() });
     if (resolution.role === "waiter") {
       if (session?.user && await isActiveWaiterUser(session.user.id)) redirect("/waiter");
       message = message || "Your staff profile is inactive. Contact your manager to restore access.";

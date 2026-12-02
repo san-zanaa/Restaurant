@@ -14,7 +14,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Select a table and enter its six-digit code" }, { status: 400 });
     }
     const db = await getDb();
-    const session = await auth.api.getSession({ headers: req.headers });
+    const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: req.headers });
     const table = await db.collection("tables").findOne({ _id: new ObjectId(body.tableId), active: true }, { projection: { number: 1 } });
     if (!table) return NextResponse.json({ error: "Table not found" }, { status: 404 });
     const now = new Date().toISOString();

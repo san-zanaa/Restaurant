@@ -9,7 +9,7 @@ export default async function StaffOnboardPage({ searchParams }: {
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: await headers() });
   const user = session?.user ?? null;
   const role = user ? (user as typeof user & { role?: string | null }).role ?? "" : "";
 

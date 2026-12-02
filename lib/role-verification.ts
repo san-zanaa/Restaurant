@@ -26,9 +26,9 @@ export type RoleResolution =
   /** No better-auth session cookie on the request. */
   | { status: "anonymous" }
   /** restaurant-server answered: `role` is authoritative. */
-  | { status: "verified"; role: string | null; name?: string; email?: string }
+  | { status: "verified"; role: string | null; userId: string; name?: string; email?: string }
   /** restaurant-server could not be reached — role read from the local DB. */
-  | { status: "fallback"; role: string | null; name?: string; email?: string }
+  | { status: "fallback"; role: string | null; userId: string; name?: string; email?: string }
   /** restaurant-server rejected the session token as invalid/expired. */
   | { status: "rejected" };
 
@@ -69,20 +69,29 @@ export async function verifySessionRole(token: string): Promise<VerifiedRole | n
  * to the local better-auth session when the service cannot be reached.
  */
 export async function resolveRole(): Promise<RoleResolution> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
   const token = session?.session?.token;
   if (!session?.user || !token) return { status: "anonymous" };
 
   const verified = await verifySessionRole(token);
   if (verified) {
-    return verified.valid
-      ? { status: "verified", role: verified.role ?? null, name: verified.name, email: verified.email }
+    return verified.valid === true && verified.userId === session.user.id
+      ? { status: "verified", role: verified.role ?? null, userId: session.user.id, name: verified.name, email: verified.email }
       : { status: "rejected" };
   }
 
-  const user = session.user as typeof session.user & { role?: string | null };
+  // The JWT cookie can outlive a revoked session. Recheck the database when
+  // the companion service is unavailable before granting any access.
+  const current = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableCookieCache: true },
+  });
+  if (!current?.user || current.user.id !== session.user.id) return { status: "rejected" };
+  const user = current.user;
   return {
     status: "fallback",
+    userId: user.id,
     role: user.role ?? "customer",
     name: user.name ?? undefined,
     email: user.email ?? undefined,

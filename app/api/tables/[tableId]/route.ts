@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ tableId
       table = await db.collection("tables").findOne({ _id: new ObjectId(tableId) });
     }
     if (!table) {
-      table = await db.collection("tables").findOne({ number: tableId });
+      table = await db.collection("tables").findOne({ number: tableId, active: true });
     }
     if (!table || !table.active) {
       return NextResponse.json({ error: "Table not found" }, { status: 404 });

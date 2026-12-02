@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Pencil, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
+import { Dialog } from "@base-ui/react/dialog";
 import { MenuImage } from "@/components/customer/menu-image";
 import { DishPrice } from "@/components/customer/dish-price";
 import { defaultOffer, dishPrice, validOfferPercent } from "@/lib/dish-price";
 import { formatPrice } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +45,9 @@ export function ManagerMenuManagement({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Dish | null>(null);
+  const [saveError, setSaveError] = useState("");
+  const editTrigger = useRef<HTMLButtonElement>(null);
+  const descriptionId = useId();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,16 +78,17 @@ export function ManagerMenuManagement({
     return Array.from(groups.entries());
   }, [items]);
 
-  function openAdd() { setEditingId(""); setForm(emptyForm); setFormOpen(true); setError(""); }
-  function openEdit(dish: Dish) {
+  function openAdd() { setEditingId(""); setForm(emptyForm); setFormOpen(true); setSaveError(""); }
+  function openEdit(dish: Dish, trigger: HTMLButtonElement) {
+    editTrigger.current = trigger;
     setEditingId(dish._id);
     setForm({ name: dish.name, price: dish.price, categoryName: dish.categoryName, description: dish.description, image: dish.image });
-    setFormOpen(true); setError("");
+    setFormOpen(true); setSaveError("");
   }
 
   async function saveDish(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return;
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setSaveError(""); setNotice("");
     try {
       const response = await fetch("/api/manager/manage/menu", {
         method: editingId ? "PATCH" : "POST",
@@ -93,7 +99,7 @@ export function ManagerMenuManagement({
       if (!response.ok) throw new Error(data.error || "Could not save dish.");
       setNotice("Dish change sent to the owner for approval.");
       setFormOpen(false); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save dish."); }
+    } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not save dish."); }
     finally { setBusy(false); }
   }
 
@@ -123,6 +129,28 @@ export function ManagerMenuManagement({
     finally { setDeleteTarget(null); }
   }
 
+  const dishForm = (
+    <form onSubmit={(event) => void saveDish(event)} className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Dish name" value={form.name} onChange={(name) => setForm((value) => ({ ...value, name }))} required />
+        <Field label="Price" type="number" min="0" step="0.01" value={String(form.price)} onChange={(price) => setForm((value) => ({ ...value, price: Number(price) }))} required />
+        <Field label="Category" value={form.categoryName} onChange={(categoryName) => setForm((value) => ({ ...value, categoryName }))} required />
+        <Field label="Image link" value={form.image} onChange={(image) => setForm((value) => ({ ...value, image }))} placeholder="Unsplash/Pexels URL or /images/menu/..." required />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={descriptionId}>Description</Label>
+        <Textarea id={descriptionId} value={form.description} onChange={(event) => setForm((value) => ({ ...value, description: event.target.value }))} maxLength={1000} className="min-h-20" />
+      </div>
+      {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+      <div className="flex justify-end gap-2">
+        {editingId && (
+          <Dialog.Close render={<Button type="button" variant="outline" disabled={busy} />}>Cancel</Dialog.Close>
+        )}
+        <Button type="submit" disabled={busy} className={editingId ? undefined : "w-full"}>{busy ? "Saving..." : editingId ? "Save changes" : "Add dish"}</Button>
+      </div>
+    </form>
+  );
+
   return (
     <div className="space-y-4">
       <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" /> {backLabel}</Link>
@@ -132,30 +160,18 @@ export function ManagerMenuManagement({
         <p className="mt-1 text-sm text-muted-foreground">Add, edit, or remove dishes and set availability.</p>
       </header>
       {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
-      <Button type="button" onClick={openAdd} className="w-full"><Plus className="size-4" /> Add dish</Button>
-      {formOpen && (
+      <ActionNotice message={notice} onDismiss={() => setNotice("")} />
+      <Button type="button" onClick={openAdd} disabled={busy} className="w-full"><Plus className="size-4" /> Add dish</Button>
+      {formOpen && !editingId && (
         <Card className="border-border/70 shadow-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-bold">{editingId ? "Edit dish" : "Add dish"}</CardTitle>
-              <Button type="button" variant="ghost" size="icon-sm" onClick={() => setFormOpen(false)} aria-label="Close form"><X className="size-4" /></Button>
+              <CardTitle className="text-base font-bold">Add dish</CardTitle>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => setFormOpen(false)} disabled={busy} aria-label="Close form"><X className="size-4" /></Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            <form onSubmit={(event) => void saveDish(event)} className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Dish name" value={form.name} onChange={(name) => setForm((value) => ({ ...value, name }))} required />
-                <Field label="Price" type="number" min="0" step="0.01" value={String(form.price)} onChange={(price) => setForm((value) => ({ ...value, price: Number(price) }))} required />
-                <Field label="Category" value={form.categoryName} onChange={(categoryName) => setForm((value) => ({ ...value, categoryName }))} required />
-                <Field label="Image link" value={form.image} onChange={(image) => setForm((value) => ({ ...value, image }))} placeholder="Unsplash/Pexels URL or /images/menu/..." required />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Description</Label>
-                <Textarea value={form.description} onChange={(event) => setForm((value) => ({ ...value, description: event.target.value }))} maxLength={1000} className="min-h-20" />
-              </div>
-              <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving..." : editingId ? "Save changes" : "Add dish"}</Button>
-            </form>
+            {dishForm}
           </CardContent>
         </Card>
       )}
@@ -206,7 +222,7 @@ export function ManagerMenuManagement({
                       setItems(current => current.map(item => item._id === dish._id ? { ...item, offerActive, offerPercent } : item));
                     }} />
                     <div className="mt-2 flex gap-2">
-                      <Button type="button" variant="outline" size="sm" onClick={() => openEdit(dish)}><Pencil className="size-3.5" /> Edit</Button>
+                      <Button type="button" variant="outline" size="sm" aria-haspopup="dialog" onClick={(event) => openEdit(dish, event.currentTarget)}><Pencil className="size-3.5" /> Edit</Button>
                       <Button type="button" variant="outline" size="sm" onClick={() => setDeleteTarget(dish)} className="text-destructive"><Trash2 className="size-3.5" /> {directDelete ? "Delete" : "Request delete"}</Button>
                     </div>
                   </div>
@@ -217,6 +233,30 @@ export function ManagerMenuManagement({
         </section>
       ))}
       {loading && items.length === 0 ? <p role="status" className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Loading dishes…</p> : items.length === 0 && <p className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">No dishes found.</p>}
+      <Dialog.Root
+        open={formOpen && Boolean(editingId)}
+        onOpenChange={(open, event) => {
+          if (busy) event.cancel();
+          else setFormOpen(open);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 isolate z-50 bg-black/10 transition-opacity duration-100 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0" />
+          <Dialog.Popup
+            finalFocus={editTrigger}
+            className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-popover p-5 text-popover-foreground shadow-xl transition-opacity data-starting-style:opacity-0 data-ending-style:opacity-0 sm:p-6"
+          >
+            <Dialog.Title className="pr-10 text-lg font-semibold">Edit dish</Dialog.Title>
+            <Dialog.Description className="mt-1 mb-4 text-sm text-muted-foreground">
+              Update the dish details and submit them for approval.
+            </Dialog.Description>
+            <Dialog.Close render={<Button type="button" variant="ghost" size="icon-sm" disabled={busy} className="absolute top-4 right-4" />} aria-label="Close edit dialog">
+              <X className="size-4" />
+            </Dialog.Close>
+            {dishForm}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -294,10 +334,11 @@ function OfferControl({ dish, endpoint, onSaved }: {
 }
 
 function Field({ label, value, onChange, type = "text", required = false, min, step, placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; min?: string; step?: string; placeholder?: string }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <Input required={required} type={type} min={min} step={step} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} required={required} type={type} min={min} step={step} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </div>
   );
 }

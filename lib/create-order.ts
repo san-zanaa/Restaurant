@@ -52,7 +52,7 @@ export async function createOrder(req: Request, confirmedBy?: string) {
     // validate table
     let table: Document | null = null;
     if (ObjectId.isValid(tableId)) table = await db.collection("tables").findOne({ _id: new ObjectId(tableId) });
-    if (!table) table = await db.collection("tables").findOne({ number: tableId });
+    if (!table) table = await db.collection("tables").findOne({ number: tableId, active: true });
     if (!table || !table.active) {
       return NextResponse.json({ error: "Invalid table" }, { status: 400 });
     }

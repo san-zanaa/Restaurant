@@ -25,8 +25,12 @@ Notes:
 - The `admin` role passes every guard in the app (`requireManager`,
   `requireOwner`, `requireWaiter`), so admins can use the manager and staff
   areas too.
-- In `next dev` all staff guards are bypassed, so `/admin` opens without a
-  sign-in locally — exactly like `/manager` and `/waiter`.
+- Staff dashboards and APIs require a signed-in account with the appropriate
+  role, including when running locally with `next dev`.
+- Better Auth uses a short-lived signed JWT in an HttpOnly session cookie.
+  Set `BETTER_AUTH_SECRET` to a strong random secret and `BETTER_AUTH_URL` to
+  the app's HTTPS URL in production. Roles and session revocation are checked
+  against the database for protected requests.
 - Role changes are made from **Users & roles** in the dashboard; the account's
   sessions are revoked immediately on any change.
 

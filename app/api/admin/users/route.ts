@@ -5,6 +5,8 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/admin-auth";
 import { USER_ROLES, isUserRole } from "@/lib/roles";
 
+export const dynamic = "force-dynamic";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function GET() {
@@ -101,7 +103,7 @@ export async function PATCH(request: Request) {
     const currentRole = typeof target.role === "string" ? target.role : "customer";
     if (currentRole === body.role) return NextResponse.json({ ok: true, role: currentRole, unchanged: true });
 
-    const session = await auth.api.getSession({ headers: request.headers });
+    const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: request.headers });
     if (session?.user && String(target._id) === String(session.user.id)) {
       return NextResponse.json({ error: "You cannot change your own role." }, { status: 409 });
     }

@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -56,11 +57,15 @@ export function ManagerManagementPage({
       const response = await fetch(config.endpoint, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not save changes.");
-      setNotice(data.code ? `One-time onboarding code: ${data.code} (expires ${new Date(data.expiresAt).toLocaleString()}).` : "Saved.");
+      setNotice(data.code ? `One-time onboarding code: ${data.code} (expires ${new Date(data.expiresAt).toLocaleString()}).` : section === "tables" ? (method === "POST" ? "Table added." : "Table removed.") : "Saved.");
+      if (section === "tables" && method === "PATCH") {
+        setRows((current) => current.filter((row) => row.number !== data.number && row._id !== body.id));
+      }
       await load();
-      if (selectStaff) setSelectedStaff({
+      if (body.action === "remove") setSelectedStaff(null);
+      else if (selectStaff) setSelectedStaff({
         ...selectStaff,
-        status: body.action === "disable" ? "disabled" : body.action === "remove" ? "removed" : body.action === "enable" ? "active" : selectStaff.status,
+        status: body.action === "disable" ? "disabled" : body.action === "enable" ? "active" : selectStaff.status,
         ...(body.action === "reset" && data.expiresAt ? { codeStatus: "active", codeExpiresAt: data.expiresAt } : {}),
       });
       if (method === "POST") { setForm({ name: "", phone: "", number: "" }); setAddOpen(false); }
@@ -78,7 +83,7 @@ export function ManagerManagementPage({
         <p className="mt-1 text-sm text-muted-foreground">{config.description}</p>
       </header>
       {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="break-all rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-300/10 dark:text-emerald-100">{notice}</p>}
+      <ActionNotice message={notice} onDismiss={() => setNotice("")} />
       <Button type="button" onClick={() => setAddOpen((open) => !open)} className="w-full">
         <Plus className="size-4" /> {section === "tables" ? "Add table" : "Add staff member"}
       </Button>
@@ -111,7 +116,7 @@ export function ManagerManagementPage({
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold">{section === "tables" ? "All tables" : "Staff list"}</h2>
-          <Button variant="outline" size="icon-sm" onClick={() => void load()} aria-label="Refresh"><RefreshCw className="size-4" /></Button>
+          <Button variant="outline" size="icon-sm" disabled={loading || busy} onClick={() => void load()} aria-label="Refresh"><RefreshCw className="size-4" /></Button>
         </div>
         {loading ? (
           <p role="status" className="rounded-2xl border border-dashed bg-card/60 p-6 text-center text-sm text-muted-foreground">Loading…</p>
@@ -129,7 +134,7 @@ export function ManagerManagementPage({
                         <span className="block font-bold">{row.name}</span>
                         <span className="text-xs text-muted-foreground">{row.number} · {row.active ? "Active" : "Removed"}</span>
                       </span>
-                      <Button variant="outline" size="sm" disabled={busy || !row.active} onClick={() => void request("PATCH", { id: row._id, active: false })}>Remove</Button>
+                      <Button variant="outline" size="sm" disabled={busy || loading} onClick={() => void request("PATCH", { id: row._id, active: false })}>Remove</Button>
                     </div>
                   ) : (
                     <button type="button" onClick={() => setSelectedStaff(row)} className="flex w-full items-center gap-3 text-left">

@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     // Consuming starts here. The identity comes from the server-side session —
     // never from anything the client sent — and an anonymous request is turned
     // away before the invitation is even looked at.
-    const session = await auth.api.getSession({ headers: request.headers });
+    const session = await auth.api.getSession({ query: { disableCookieCache: true }, headers: request.headers });
     const user = session?.user;
     if (!user) {
       return NextResponse.json({ error: "Sign in before using an onboarding code." }, { status: 401 });

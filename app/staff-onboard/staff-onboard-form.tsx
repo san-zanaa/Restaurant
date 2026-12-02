@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { KeyRound, Lock, Mail, UserRound } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProviderId } from "@/lib/auth";
 import { SocialButtons } from "@/components/auth/social-sign-in";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AuthCard, AuthField, AuthHeading, authAction, authLink } from "@/components/auth/auth-card";
+import { AuthNavigation } from "@/components/auth/auth-navigation";
 
 /** Better Auth returns the provider URL; there is no other way to start the flow. */
 const CALLBACK_URL = "/staff-onboard";
@@ -107,73 +108,58 @@ export function StaffOnboardForm({ authenticated, email, social, message }: {
     }
   }
 
-  const stepIndex = step === "code" ? 2 : 1;
-
   return (
-    <main className="bg-gradient-cream flex min-h-svh items-center justify-center p-4">
-      <section className="w-full max-w-sm space-y-5 rounded-3xl border bg-card p-6 shadow-lg">
-        <div>
-          <h1 className="text-xl font-extrabold">Staff onboarding</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Use the one-time code from your manager. Codes expire in four hours.</p>
-        </div>
-        <ul className="steps w-full">
-          <li className={`step ${stepIndex >= 1 ? "step-primary" : ""}`}>Sign in</li>
-          <li className={`step ${stepIndex >= 2 ? "step-primary" : ""}`}>Enter code</li>
-        </ul>
-        {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <AuthCard>
+      <AuthNavigation creating />
+      {step === "auth"
+        ? <AuthHeading title="Join your" accent="team" detail={existingAccount
+          ? "Sign in to redeem the one-time code from your manager."
+          : "Create a staff account to redeem the one-time code from your manager."} />
+        : <AuthHeading title="Link your" accent="account" detail="Enter the one-time code from your manager. Codes expire in four hours." />}
+      {message && <p role="alert" className="text-sm text-[#ffb7a8]">{message}</p>}
+      {error && <p role="alert" className="text-sm text-[#ffb7a8]">{error}</p>}
 
-        {step === "auth" ? (
-          <>
-            <form onSubmit={authenticate} className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold">{existingAccount ? "Sign in" : "Create your account"}</h2>
-                <button type="button" onClick={() => setExistingAccount((value) => !value)}
-                  className="text-xs font-semibold text-muted-foreground underline">
-                  {existingAccount ? "I need to create an account" : "I already have an account"}
-                </button>
-              </div>
-              {!existingAccount && (
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full name</Label>
-                  <Input id="name" name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} />
-                </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" autoComplete="username" required value={formEmail} onChange={(event) => setFormEmail(event.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">{existingAccount ? "Password" : "Create password"}</Label>
-                <Input id="password" name="password" type="password" autoComplete={existingAccount ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} />
-              </div>
-              <Button type="submit" disabled={busy || password.length < 8} className="w-full">
-                {busy ? "Signing in…" : existingAccount ? "Sign in" : "Create account"}
-              </Button>
-            </form>
-            <div className="divider text-xs text-muted-foreground">or continue with</div>
-            <SocialButtons social={social} busy={busy} onSelect={(provider) => void socialSignIn(provider)} />
-          </>
-        ) : (
-          <form onSubmit={submitCode} className="space-y-4">
-            <h2 className="font-semibold">Enter your onboarding code</h2>
-            <p className="text-sm text-muted-foreground">Signed in as {email || formEmail}.</p>
-            <div className="space-y-2">
-              <Label htmlFor="code">One-time code</Label>
-              <Input id="code" name="code" autoComplete="one-time-code" placeholder="10 characters" required
-                value={code} onChange={(event) => setCode(event.target.value)} />
-            </div>
-            <Button type="submit" disabled={busy || !CODE_PATTERN.test(code)} className="w-full">
-              {busy ? "Linking…" : "Link account and continue"}
-            </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => void signOut()} className="w-full">
-              Use a different account
-            </Button>
+      {step === "auth" ? (
+        <>
+          <SocialButtons social={social} busy={busy} onSelect={(provider) => void socialSignIn(provider)} appearance="auth-card" />
+          {(social.google || social.apple) && (
+            <p className="flex items-center gap-3 text-xs font-semibold text-stone-300 before:h-px before:flex-1 before:bg-white/15 after:h-px after:flex-1 after:bg-white/15">
+              or continue with email
+            </p>
+          )}
+          <form onSubmit={authenticate} className="space-y-4">
+            {!existingAccount && (
+              <AuthField label="Full name" icon={UserRound} name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} />
+            )}
+            <AuthField label="Email address" icon={Mail} name="email" type="email" autoComplete="username" placeholder="you@example.com" required value={formEmail} onChange={(event) => setFormEmail(event.target.value)} />
+            <AuthField key={String(existingAccount)} label={existingAccount ? "Password" : "Create password"} icon={Lock} name="password" type="password"
+              autoComplete={existingAccount ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} />
+            <button type="submit" disabled={busy || password.length < 8} className={authAction}>
+              {busy ? "Please wait…" : existingAccount ? "Sign in and continue" : "Create account"}
+            </button>
           </form>
-        )}
+          <div className="border-t border-white/15 pt-4 text-center text-sm">
+            <button type="button" disabled={busy} className={authLink + " cursor-pointer"} onClick={() => { setExistingAccount(!existingAccount); setError(""); }}>
+              {existingAccount ? "I need to create an account" : "I already have an account"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={submitCode} className="space-y-4">
+          <p className="break-all text-sm text-stone-300">Signed in as {email || formEmail}.</p>
+          <AuthField label="One-time code" icon={KeyRound} name="code" autoComplete="one-time-code" placeholder="10 characters" required
+            value={code} onChange={(event) => setCode(event.target.value)} />
+          <button type="submit" disabled={busy || !CODE_PATTERN.test(code)} className={authAction}>
+            {busy ? "Linking…" : "Link account and continue"}
+          </button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void signOut()}
+            className="w-full border-white/20 bg-white/5 text-white hover:bg-white/15 hover:text-white">
+            Use a different account
+          </Button>
+        </form>
+      )}
 
-        <Link href="/signin?choice=staff" className="block text-center text-sm font-semibold text-ros-accent">Back to staff sign in</Link>
-      </section>
-    </main>
+      <Link href="/" className="block text-center text-sm text-stone-300 hover:text-white hover:underline">Back to the restaurant menu</Link>
+    </AuthCard>
   );
 }

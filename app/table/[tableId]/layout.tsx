@@ -21,7 +21,7 @@ export default async function TableLayout({
     table = await db.collection("tables").findOne({ _id: new ObjectId(tableId) });
   }
   if (!table) {
-    table = await db.collection("tables").findOne({ number: tableId });
+    table = await db.collection("tables").findOne({ number: tableId, active: true });
   }
   if (!table || !table.active) notFound();
 
