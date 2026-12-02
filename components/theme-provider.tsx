@@ -47,7 +47,9 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // `key` can be undefined for some IME/composed key events, which would
+      // throw here and break every later keypress.
+      if (event.key?.toLowerCase() !== "d") {
         return
       }
 
