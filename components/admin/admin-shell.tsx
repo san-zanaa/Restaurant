@@ -32,8 +32,7 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ProfileSignOut } from "@/components/profile/profile-sign-out";
-import { ProfileLink } from "@/components/profile/profile-menu";
+import { ProfileLink } from "@/components/profile/profile-link";
 import {
   Sheet,
   SheetContent,
@@ -139,10 +138,7 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
           <SidebarInset>
             <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
               <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{profileActive ? "Profile" : current.title}</h1>
-              <div className="ml-auto flex items-center gap-1">
-                <div className="md:hidden"><ProfileLink area="admin" name={user.name} /></div>
-                <ProfileSignOut area="admin" iconOnly />
-              </div>
+              <div className="ml-auto md:hidden"><ProfileLink area="admin" name={user.name} /></div>
             </header>
 
             <main className={cn("manager-print-content flex-1 px-4 py-6 pb-28 md:px-6 md:py-6 md:pb-6 lg:px-8", "mx-auto w-full max-w-[1500px]")}>

@@ -11,6 +11,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ export function ProfilePage({ area, name: initialName, email, role, providers, a
             <h2 className="wrap-anywhere font-semibold">{name}</h2>
             <p className="wrap-anywhere text-sm text-muted-foreground">{email}</p>
           </div>
-          <span className="badge badge-sm ml-auto shrink-0 border-0 bg-ros-accent/10 text-ros-accent">{role}</span>
+          <Badge variant="secondary" className="ml-auto bg-ros-accent/10 text-ros-accent">{role}</Badge>
         </CardContent>
       </Card>
       <Card className="rounded-2xl">

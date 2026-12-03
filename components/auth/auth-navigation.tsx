@@ -5,7 +5,7 @@ export function AuthNavigation({ creating, signInHref = "/signin?choice=staff" }
   return (
     <nav aria-label="Account" className={authTabs}>
       <Link href={signInHref} className={authTab} aria-current={creating ? undefined : "page"}>Sign in</Link>
-      <Link href="/staff-onboard" className={authTab} aria-current={creating ? "page" : undefined}>Create account</Link>
+      <Link href="/staff-onboard" className={authTab} aria-current={creating ? "page" : undefined}>Sign up</Link>
     </nav>
   );
 }

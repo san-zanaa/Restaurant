@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Bell, Search, X } from "lucide-react";
 
 import { useToast } from "@/components/customer/toast-provider";
-import { ProfileLink, ProfileMenu } from "@/components/profile/profile-menu";
+import { ProfileLink } from "@/components/profile/profile-link";
+import { buttonVariants } from "@/components/ui/button";
+import { useSession } from "@/lib/auth-client";
 import { DishPrice } from "@/components/customer/dish-price";
 import type { MenuItem } from "@/lib/types";
 import { MenuImage } from "@/components/customer/menu-image";
@@ -77,7 +79,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
               />
             </div>
             <div className="min-w-0 leading-tight">
-                <span className="text-lg font-extrabold tracking-tight">
+                <span className="block truncate text-lg font-extrabold tracking-tight">
                   {brandLead || RESTAURANT_BRAND.name}<span className="text-ros-accent">{brandRest.length ? ` ${brandRest.join(" ")}` : ""}</span>
               </span>
               <p className="text-[10px] font-medium tracking-wide text-muted-foreground">
@@ -85,7 +87,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
               </p>
             </div>
           </Link>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex max-w-[72%] shrink-0 flex-wrap items-center justify-end gap-2">
             {table && !waiter && <button
               onClick={callWaiter}
               disabled={calling}
@@ -101,8 +103,8 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
             >
               <Search className="size-4" />
             </button>
-            {manager ? <ProfileMenu area="manager" name={manager.name || waiter?.name} email={waiter?.email} /> :
-              waiter && <ProfileLink area="waiter" name={waiter.name} />}
+            {manager ? <ProfileLink area="manager" name={manager.name} /> :
+              waiter ? <ProfileLink area="waiter" name={waiter.name} /> : <GuestAccountLinks />}
           </div>
         </div>
       </header>
@@ -144,5 +146,16 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
         </div>
       )}
     </>
+  );
+}
+
+function GuestAccountLinks() {
+  const { data: session, isPending } = useSession();
+  if (isPending || session?.user) return null;
+  return (
+    <nav aria-label="Account" className="flex items-center gap-1">
+      <Link href="/signin" className={buttonVariants({ variant: "ghost", size: "sm", className: "min-h-11 px-2 text-xs" })}>Sign in</Link>
+      <Link href="/staff-onboard" className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11 rounded-xl border-ros-accent/40 px-2 text-xs" })}>Sign up</Link>
+    </nav>
   );
 }

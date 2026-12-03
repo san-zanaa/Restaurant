@@ -35,8 +35,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ProfileMenu } from "@/components/profile/profile-menu";
-import { ProfileSignOut } from "@/components/profile/profile-sign-out";
+import { ProfileLink } from "@/components/profile/profile-link";
 
 
 const groups: { label: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
@@ -178,10 +177,7 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
               <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
                 <SidebarTrigger className="md:hidden" />
                 <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{profileActive ? "Profile" : current.label}</h1>
-                <div className="ml-auto flex items-center gap-1">
-                  <ProfileMenu area="manager" />
-                  <div className="hidden md:block"><ProfileSignOut area="manager" iconOnly /></div>
-                </div>
+                <div className="ml-auto"><ProfileLink area="manager" name="Manager" /></div>
               </header>
 
               <div className="manager-print-content mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-4 py-6 pb-24 md:px-6 md:pb-6 lg:px-8">

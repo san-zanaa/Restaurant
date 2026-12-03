@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { ActionNotice } from "@/components/ui/action-notice";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { authClient } from "@/lib/auth-client";
 
-export function ProfileSignOut({ area, iconOnly = false, renderEntry }: {
+export function ProfileSignOut({ area }: {
   area: "admin" | "manager" | "waiter";
-  iconOnly?: boolean;
-  renderEntry?: (openConfirmation: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -40,16 +38,9 @@ export function ProfileSignOut({ area, iconOnly = false, renderEntry }: {
       if (nextOpen) setError("");
       setOpen(nextOpen);
     }}>
-      {renderEntry ? renderEntry(() => {
-        setError("");
-        setOpen(true);
-      }) : <AlertDialogTrigger render={
-        <Button type="button" variant={iconOnly ? "ghost" : "destructive"} size={iconOnly ? "icon" : "default"}
-          className={iconOnly ? "size-11 rounded-xl" : "min-h-11 rounded-xl"}
-          aria-label="Sign out" title={iconOnly ? "Sign out" : undefined} />
-      }>
-        <LogOut aria-hidden="true" />{!iconOnly && "Sign out"}
-      </AlertDialogTrigger>}
+      <AlertDialogTrigger render={<Button type="button" variant="destructive" className="min-h-11 rounded-xl" />}>
+        <LogOut aria-hidden="true" /> Sign out
+      </AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogTitle>{area === "admin" ? "Sign out of the admin console?" : "Sign out?"}</AlertDialogTitle>
         <ActionNotice message={error} error onDismiss={() => setError("")} />
