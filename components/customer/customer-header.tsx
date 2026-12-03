@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, Search, X } from "lucide-react";
-import { LogOut } from "lucide-react";
 
 import { useToast } from "@/components/customer/toast-provider";
-import { authClient } from "@/lib/auth-client";
+import { ProfileLink, ProfileMenu } from "@/components/profile/profile-menu";
 import { DishPrice } from "@/components/customer/dish-price";
 import type { MenuItem } from "@/lib/types";
 import { MenuImage } from "@/components/customer/menu-image";
@@ -20,7 +19,7 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [restaurant, setRestaurant] = useState(RESTAURANT_BRAND);
   const [calling, setCalling] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+
   useEffect(() => {
     fetch("/api/menu")
       .then((r) => r.json())
@@ -102,31 +101,11 @@ export function CustomerHeader({ table, waiter, manager, wide = false }: { table
             >
               <Search className="size-4" />
             </button>
-            {(waiter || manager) && <button
-              onClick={() => setProfileOpen((value) => !value)}
-              className="flex size-9 items-center justify-center rounded-full bg-ros-accent text-sm font-bold text-white shadow-sm"
-              aria-label={manager ? "Manager profile" : "Staff profile"}
-              aria-expanded={profileOpen}
-            >
-              {((manager?.name || waiter?.name || "").trim()[0] || waiter?.email[0] || "M").toUpperCase()}
-            </button>}
+            {manager ? <ProfileMenu area="manager" name={manager.name || waiter?.name} email={waiter?.email} /> :
+              waiter && <ProfileLink area="waiter" name={waiter.name} />}
           </div>
         </div>
       </header>
-
-      {(waiter || manager) && profileOpen && <div className="fixed right-3 top-16 z-50 w-64 rounded-2xl border bg-background p-4 shadow-xl">
-        <p className="truncate text-sm font-bold">{manager?.name || waiter?.name || waiter?.email}</p>
-        <p className="text-xs text-muted-foreground">{manager ? "Manager" : "Staff"}</p>
-        {(manager || waiter) && <button type="button" onClick={async () => {
-          try {
-            const result = await authClient.signOut();
-            if (result.error) throw new Error();
-            window.location.replace("/signin?choice=staff");
-          } catch { toast("Could not sign out", "error"); }
-        }} className="mt-4 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-destructive hover:bg-muted">
-          <LogOut className="size-4" /> Log out
-        </button>}
-      </div>}
 
       {searchOpen && (
         <div className="fixed inset-0 z-50 bg-black/40" onClick={() => setSearchOpen(false)}>

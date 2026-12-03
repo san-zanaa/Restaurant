@@ -13,6 +13,7 @@ export type MenuItem = {
   image: string;
   isAvailable: boolean;
   isPopular: boolean;
+  isSignature?: boolean;
   featured?: boolean;
   preparationTime?: number;
 };

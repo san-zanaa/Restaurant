@@ -2,15 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import {
   BadgeCheck,
   ChefHat,
-  ExternalLink,
   House,
   type LucideIcon,
-  LogOut,
   MoreHorizontal,
   Settings,
   ShieldCheck,
@@ -34,16 +32,8 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ProfileSignOut } from "@/components/profile/profile-sign-out";
+import { ProfileLink } from "@/components/profile/profile-menu";
 import {
   Sheet,
   SheetContent,
@@ -51,7 +41,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/customer/toast-provider";
-import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; title: string; description: string; icon: LucideIcon };
@@ -95,31 +84,9 @@ export type AdminShellUser = { name: string; email: string };
 
 export function AdminShell({ user, children }: { user: AdminShellUser; children: React.ReactNode }) {
   const pathname = usePathname() ?? "/admin";
-  const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
+  const profileActive = pathname === "/admin/profile";
   const [moreOpen, setMoreOpen] = useState(false);
   const current = useMemo(() => findItem(pathname), [pathname]);
-
-  const signOut = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try {
-      await authClient.signOut();
-      router.replace("/signin?choice=admin");
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
-  const initials = user.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "A";
-
   return (
     <TooltipProvider>
       <ToastProvider>
@@ -164,48 +131,22 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
 
             <SidebarSeparator />
             <SidebarFooter>
-              <div className="group-data-[collapsible=icon]:hidden">
-                <p className="truncate px-2 text-xs text-muted-foreground">Signed in with full access</p>
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <button
-                      type="button"
-                      className="flex w-full items-center gap-2.5 rounded-md p-2 text-left transition hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring outline-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
-                    >
-                      <Avatar className="size-8">
-                        <AvatarFallback className="rounded-lg bg-ros-accent/10 text-xs font-bold text-ros-accent">{initials}</AvatarFallback>
-                      </Avatar>
-                      <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-                        <span className="block truncate text-sm font-semibold">{user.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
-                      </span>
-                    </button>
-                  }
-                />
-                <DropdownMenuContent side="right" align="start" className="w-64">
-                  <DropdownMenuLabel className="truncate">{user.name}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem render={<Link href="/" />}>
-                    <ExternalLink /> Open customer menu
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => void signOut()} disabled={signingOut}>
-                    <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ProfileLink area="admin" name={user.name} email={user.email} sidebar />
             </SidebarFooter>
             <SidebarRail />
           </Sidebar>
 
           <SidebarInset>
             <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
-              <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{current.title}</h1>
+              <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{profileActive ? "Profile" : current.title}</h1>
+              <div className="ml-auto flex items-center gap-1">
+                <div className="md:hidden"><ProfileLink area="admin" name={user.name} /></div>
+                <ProfileSignOut area="admin" iconOnly />
+              </div>
             </header>
 
             <main className={cn("manager-print-content flex-1 px-4 py-6 pb-28 md:px-6 md:py-6 md:pb-6 lg:px-8", "mx-auto w-full max-w-[1500px]")}>
-              <div className="mb-5 hidden md:block">
+              <div className={cn("mb-5 hidden", !profileActive && "md:block")}>
                 <p className="text-sm text-muted-foreground">{current.description}</p>
               </div>
               {children}
@@ -270,14 +211,6 @@ export function AdminShell({ user, children }: { user: AdminShellUser; children:
                     </Link>
                   );
                 })}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <ExternalLink /> Customer menu
-                </Link>
-                <Button type="button" variant="ghost" size="sm" onClick={() => void signOut()} disabled={signingOut}>
-                  <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
-                </Button>
               </div>
             </SheetContent>
           </Sheet>

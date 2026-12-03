@@ -24,6 +24,7 @@ export async function GET() {
       price: Number(doc.price ?? 0),
       image: resolveMenuImage(String(doc.image ?? "")),
       isAvailable: doc.isAvailable !== false,
+      isSignature: doc.isSignature === true,
       offerActive: doc.offerActive === true,
       offerPercent: doc.offerPercent,
       isPopular: doc.isPopular === true,

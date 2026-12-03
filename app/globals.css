@@ -162,6 +162,14 @@
   background-color: var(--ros-accent);
 }
 
+/* Media dish card: gentle hover lift on pointer devices only */
+@media (hover: none) {
+  .ros-dish-card:hover {
+    transform: none;
+    translate: none;
+  }
+}
+
 /* Motion: slow Ken Burns on the hero artwork + soft light sweep */
 @keyframes ros-kenburns {
   from {

@@ -7,6 +7,7 @@ import { HeroOfferBanner } from "@/components/customer/hero-offer-banner";
 import { WifiInformation } from "@/components/customer/wifi-information";
 import { CategoryShortcuts } from "@/components/customer/category-shortcuts";
 import { FoodSection } from "@/components/customer/food-section";
+import { FeaturedCarousel } from "@/components/customer/featured-carousel";
 import { useCart } from "@/components/customer/cart-context";
 import type { Category, MenuItem } from "@/lib/types";
 
@@ -57,6 +58,7 @@ function MenuContent() {
   }, []);
 
   const popular = useMemo(() => items.filter((i) => i.isPopular), [items]);
+  const signature = useMemo(() => items.filter((i) => i.isSignature), [items]);
   const filteredCategories = active === "All" ? categories : categories.filter((c) => c.slug === active);
 
   return (
@@ -80,6 +82,7 @@ function MenuContent() {
       )}
       {!loading && !error && (
         <>
+          {signature.length > 0 && <FeaturedCarousel items={signature} />}
           {active === "All" && popular.length > 0 && <FoodSection title="Popular Items" items={popular} initial={4} />}
           {filteredCategories.map((cat) => (
             <FoodSection key={cat.slug} title={cat.name} items={items.filter((i) => i.categorySlug === cat.slug)} initial={6} />

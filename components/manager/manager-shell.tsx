@@ -1,26 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { useState } from "react";
 import {
   Activity,
   BriefcaseBusiness,
   ClipboardList,
   ChefHat,
-  ExternalLink,
   LayoutDashboard,
-  LogOut,
   Settings,
   ShoppingBag,
   Table2,
   Users,
+  UserRound,
 } from "lucide-react";
 import { CartProvider } from "@/components/customer/cart-context";
 import { ToastProvider } from "@/components/customer/toast-provider";
 import { cn } from "@/lib/utils";
-import { authClient } from "@/lib/auth-client";
 import {
   Sidebar,
   SidebarContent,
@@ -38,15 +35,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ProfileMenu } from "@/components/profile/profile-menu";
+import { ProfileSignOut } from "@/components/profile/profile-sign-out";
 
 
 const groups: { label: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
@@ -126,23 +116,8 @@ function ManagerBottomNav() {
 
 export function ManagerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
   const current = findItem(pathname);
-
-  const signOut = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try {
-      await authClient.signOut();
-      router.replace("/signin?choice=staff");
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
-  const initials = "M";
+  const profileActive = pathname === "/manager/profile";
 
   return (
     <TooltipProvider>
@@ -189,37 +164,12 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
 
               <SidebarSeparator />
               <SidebarFooter>
-                <div className="group-data-[collapsible=icon]:hidden">
-                  <p className="truncate px-2 text-xs text-muted-foreground">Manager access</p>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <button
-                        type="button"
-                        className="flex w-full items-center gap-2.5 rounded-md p-2 text-left transition hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring outline-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
-                      >
-                        <Avatar className="size-8">
-                          <AvatarFallback className="rounded-lg bg-ros-accent/10 text-xs font-bold text-ros-accent">{initials}</AvatarFallback>
-                        </Avatar>
-                        <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-                          <span className="block truncate text-sm font-semibold">Manager</span>
-                          <span className="block truncate text-xs text-muted-foreground">Operations</span>
-                        </span>
-                      </button>
-                    }
-                  />
-                  <DropdownMenuContent side="right" align="start" className="w-64">
-                    <DropdownMenuLabel className="truncate">Manager</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem render={<Link href="/" />}>
-                      <ExternalLink /> Open customer menu
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => void signOut()} disabled={signingOut}>
-                      <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <SidebarMenuButton render={<Link href="/manager/profile" />} size="lg" tooltip="Profile"
+                  aria-label="Manager profile" aria-current={profileActive ? "page" : undefined} isActive={profileActive}
+                  className="min-h-11 rounded-xl border border-sidebar-border group-data-[collapsible=icon]:justify-center">
+                  <UserRound aria-hidden="true" />
+                  <span className="group-data-[collapsible=icon]:hidden">Profile</span>
+                </SidebarMenuButton>
               </SidebarFooter>
               <SidebarRail />
             </Sidebar>
@@ -227,11 +177,15 @@ export function ManagerShell({ children }: { children: React.ReactNode }) {
             <SidebarInset className="bg-gradient-cream min-w-0">
               <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
                 <SidebarTrigger className="md:hidden" />
-                <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{current.label}</h1>
+                <h1 className="min-w-0 truncate text-base font-semibold tracking-tight md:text-lg">{profileActive ? "Profile" : current.label}</h1>
+                <div className="ml-auto flex items-center gap-1">
+                  <ProfileMenu area="manager" />
+                  <div className="hidden md:block"><ProfileSignOut area="manager" iconOnly /></div>
+                </div>
               </header>
 
-              <div className="manager-print-content mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-4 py-6 md:px-6 lg:px-8">
-                <div className="mb-5 hidden md:block">
+              <div className="manager-print-content mx-auto w-full min-w-0 max-w-[1500px] flex-1 px-4 py-6 pb-24 md:px-6 md:pb-6 lg:px-8">
+                <div className={cn("mb-5 hidden", !profileActive && "md:block")}>
                   <p className="text-sm text-muted-foreground">Manage restaurant operations.</p>
                 </div>
                 {children}

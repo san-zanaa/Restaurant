@@ -27,9 +27,18 @@ export function FoodCard({ item }: { item: MenuItem }) {
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="truncate text-sm font-semibold">{item.name}</h3>
-            {item.isPopular && (
-              <span className="shrink-0 rounded-full bg-[#fff3d6] px-1.5 py-0.5 text-[9px] font-bold text-ros-accent dark:bg-white/10">
-                POPULAR
+            {(item.isPopular || item.isSignature) && (
+              <span className="flex shrink-0 items-center gap-1">
+                {item.isSignature && (
+                  <span className="rounded-full bg-gradient-to-r from-[#f6d271] to-[#e2a33f] px-1.5 py-0.5 text-[9px] font-bold text-[#3b2b23] shadow-sm">
+                    Chef&apos;s Signature
+                  </span>
+                )}
+                {item.isPopular && (
+                  <span className="shrink-0 rounded-full bg-[#fff3d6] px-1.5 py-0.5 text-[9px] font-bold text-ros-accent dark:bg-white/10">
+                    POPULAR
+                  </span>
+                )}
               </span>
             )}
           </div>
